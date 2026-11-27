@@ -11,4 +11,20 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON) # Obligamos a que sea la versión 17
 add_executable(SistemaUPark  # Aqui le indicamos a CMake cree el ejecutable llamado "SistemaUPark"
     main.cpp                 # a partir del archivo main.cpp
                              # Con forme añadamos más archivos ".cpp", los iremos poniendo en esta parte
+    Model/Usuario.h
+    Model/Usuario.cpp
+    Model/Estudiante.h
+    Model/Estudiante.cpp
+    Model/Docente.h
+    Model/Docente.cpp
+    Model/Operador.h
+    Model/Operador.cpp
+    Model/Admin.h
+    Model/Admin.cpp
+    Model/Vehiculo.h
+    Model/Vehiculo.cpp
+    Model/Cajon.h
+    Model/Cajon.cpp
+    Model/Incidencia.h
+    Model/Incidencia.cpp
 )                            # Los archivos ".h" no es necesario incluirlo, pero se puede hacer
