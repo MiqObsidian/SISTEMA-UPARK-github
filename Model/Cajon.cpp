@@ -7,8 +7,7 @@ using namespace std;
 
 
 // Constructor
-Cajon::Cajon(string _idCajon, string _estado, string _idUsuario, string _zona)
-: idCajon{_idCajon}, estado(_estado), idUsuario(_idUsuario),zona(_zona){}
+Cajon::Cajon(string _idCajon, string _estado, string _idUsuario, string _zona): idCajon{_idCajon}, estado(_estado), idUsuario(_idUsuario),zona(_zona){}
 
 // Métodos
 void Cajon::actualizarEstado(const string& nuevoEstado) {
