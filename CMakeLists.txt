@@ -13,6 +13,8 @@ add_executable(SistemaUPark  # Aqui le indicamos a CMake cree el ejecutable llam
                              # Con forme añadamos más archivos ".cpp", los iremos poniendo en esta parte
     Model/Usuario.h
     Model/Usuario.cpp
+    Model/CuentaPerfil.h
+    Model/CuentaPerfil.cpp
     Model/Estudiante.h
     Model/Estudiante.cpp
     Model/Docente.h
