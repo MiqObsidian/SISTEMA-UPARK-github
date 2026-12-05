@@ -1,5 +1,6 @@
 #include "Usuario.h"
-#include <sstream>
+// #include <sstream>
+#include <ctime>
 
 using namespace std;
 
@@ -45,6 +46,11 @@ double  Usuario::getTiempoPermanencia() const {
     return tiempoPermanencia;
 }
 
+// SQL Server
+int Usuario::getIdBeneficiario() const {
+    return idBeneficiario;
+}
+
 
 // Setters
 void Usuario::setPeriodoAutorizacion(const string& periodoAutorizacion) {
@@ -53,6 +59,11 @@ void Usuario::setPeriodoAutorizacion(const string& periodoAutorizacion) {
 
 void Usuario::setCajonAsignado(const string& cajonAsignado) {
     this->cajonAsignado = cajonAsignado;
+}
+
+// SQL Server
+void Usuario::setIdBeneficiario(int id) {
+    idBeneficiario = id;
 }
 
 // Asociar vehículo
@@ -84,7 +95,7 @@ void Usuario::registroSalida(time_t hora) {
 void Usuario::calcularTiempoEstancia() {
     if (horaEntrada == 0 || horaSalida == 0 || horaSalida < horaEntrada) {
         tiempoPermanencia = 0;
-        //return; // sirve para terminar de inmediato la ejecución de una función que no devuelve nada, 
+        return; // sirve para terminar de inmediato la ejecución de una función que no devuelve nada, 
     }           // es decir, una función declarada como void
 
     tiempoPermanencia = difftime(horaSalida, horaEntrada) / 60; //

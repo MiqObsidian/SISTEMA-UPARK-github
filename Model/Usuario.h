@@ -5,6 +5,7 @@
 #include <vector>
 #include "CuentaPerfil.h"
 #include "Vehiculo.h"
+#include <ctime>
 
 using std::string;
 using std::vector;
@@ -33,10 +34,13 @@ public:
     time_t  getHoraEntrada() const;
     time_t  getHoraSalida() const;
     double getTiempoPermanencia() const;
+    int getIdBeneficiario() const; // SQL Server
+
 
     // Setters
     void setPeriodoAutorizacion(const string& periodoAutorizacion);
     void setCajonAsignado(const string& cajonAsignado);
+    void setIdBeneficiario(int id); // SQL Server
 
     // Métodos
     bool asociarVehiculo(const Vehiculo& vehiculo);
@@ -44,6 +48,7 @@ public:
     void registroEntrada(time_t  hora);
     void registroSalida(time_t  hora);
     void calcularTiempoEstancia();
+
 };
 
 #endif

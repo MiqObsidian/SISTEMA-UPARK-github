@@ -6,7 +6,7 @@ using namespace std;
 using std::string;
 
 // Constructor 
-CuentaPerfil::CuentaPerfil::CuentaPerfil (string _id_cuenta, string _estado, string _fecha_creacion, string _correo, string _contrasena, string _telefono, string _nombre, string _apellido)
+CuentaPerfil::CuentaPerfil (string _id_cuenta, string _estado, string _fecha_creacion, string _correo, string _contrasena, string _telefono, string _nombre, string _apellido)
             : id_cuenta(_id_cuenta), estado(_estado), fecha_creacion(_fecha_creacion), correo(_correo), contrasena(_contrasena), telefono(_telefono), nombre(_nombre), apellido(_apellido){}
 
 
