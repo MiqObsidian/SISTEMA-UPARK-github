@@ -4,7 +4,7 @@
         {
             "label": "Compilar UPark",
             "type": "shell",
-            "command": "if (!(Test-Path 'build/Debug')) { New-Item -ItemType Directory -Force 'build/Debug' }; & 'C:/msys64/ucrt64/bin/g++.exe' -std=c++17 -g -Wall main.cpp -o 'build/Debug/SistemaUPark.exe'",
+            "command": "cmake -S . -B build/Debug -DCMAKE_BUILD_TYPE=Debug; if ($?) { cmake --build build/Debug --config Debug }",
             "args": [],
             "options": {
                 "cwd": "${workspaceFolder}"
