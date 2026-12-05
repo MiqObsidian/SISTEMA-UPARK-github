@@ -29,4 +29,12 @@ add_executable(SistemaUPark  # Aqui le indicamos a CMake cree el ejecutable llam
     Model/Cajon.cpp
     Model/Incidencia.h
     Model/Incidencia.cpp
+    Model/Registro.h
+    Model/Registro.cpp
+    Database/ConexionBD.h
+    Database/ConexionBD.cpp
+    Database/Sentencia.h
+    Database/Sentencia.cpp
 )                            # Los archivos ".h" no es necesario incluirlo, pero se puede hacer
+
+target_link_libraries(SistemaUPark odbc32)
