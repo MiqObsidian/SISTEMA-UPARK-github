@@ -1,14 +1,13 @@
+create database Proyecto_UPark;
+use Proyecto_UPark;
 
-create database Proyecto_POO_A;
-use Proyecto_POO_A;
-
-CREATE TABLE CuentaPerfil (
+create table CuentaPerfil (
     id_cuenta int identity (1,1) PRIMARY KEY,
     estado VARCHAR(20),
     fecha_creacion DATE,
     correo VARCHAR(50),
     Usuario varchar(20),
-    contraseña VARCHAR(255),
+    Contrasena_Hash varchar(255),
     telefono VARCHAR(10),
     nombre VARCHAR(50),
     apellido VARCHAR(50),
@@ -16,7 +15,8 @@ CREATE TABLE CuentaPerfil (
 );
 
 create table Administradores(
-Id_Admin int identity(1,1) primary key, 
+Id_Admin int identity(1,1) primary key,
+Nivel_Acceso varchar(20),
 FOREIGN KEY (Id_Admin) REFERENCES CuentaPerfil(id_cuenta));
 
 create table Zonas (
@@ -24,19 +24,19 @@ Id_Zona int identity(1,1) primary key,
 Nombre_Zona varchar(35),
 Capacidad_Total int);
 
-Create table Operador(
+create table Operador(
 Id_Operador int identity(1,1) primary key,
 Estacionamiento varchar(25),
+Turno varchar(20),
 FOREIGN KEY (Id_Operador) REFERENCES CuentaPerfil(id_cuenta));
 
 ---------------------------------------
 create table Cajones(
-Id_Cajon int primary key,
+Id_Cajon int identity(1,1) primary key,
 Num_cajon int,
-Ocubabilidad bit,
-Deshabilitado bit,
+Estado varchar(15), -- 'Libre', 'Ocupado', 'Deshabilitado'
 Zona_Id int,
-Admin_Id int
+Admin_Id int,
 
 foreign key (Zona_Id) references Zonas(Id_Zona),
 foreign key (Admin_Id) references Administradores(Id_Admin)
@@ -75,23 +75,22 @@ CREATE TABLE DocenteProfesor (
 
 create table Vehiculo (
 Id_Vehiculo int identity(1,1) primary key,
-Placas varchar(7),
+Placas varchar(7) unique,
 Beneficiario_Id Int,
 Fabricante varchar(20),
 Modelo varchar(20),
 Color varchar(20),
-Estatus bit
+Tipo varchar(20),
+Estatus bit,
 
 foreign key (Beneficiario_Id) references Beneficiario(Id_Beneficiario)
 );
 
 create table Registros(
 Id_Registro int identity(1,1) primary key,
-Fecha date,
-Hora_Entrada time, 
-Hora_salida time,
-Tiempo_Total int,
-Esatdo_Solicitud_Salida bit,
+FechaHora_Entrada datetime2,
+FechaHora_Salida datetime2 null,
+Solicitud_Salida bit,
 Beneficiario_Id int,
 Operador_Id int,
 Vehiculo_Id int,
@@ -99,7 +98,6 @@ Vehiculo_Id int,
 FOREIGN KEY (Vehiculo_Id) REFERENCES Vehiculo(Id_Vehiculo),
 foreign key (Beneficiario_Id) references Beneficiario(Id_Beneficiario),
 foreign key (Operador_Id) references Operador(Id_Operador)
-
 );
 
 create table Incidencias(
