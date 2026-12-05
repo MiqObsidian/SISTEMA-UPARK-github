@@ -1,7 +1,7 @@
 #include "Estudiante.h"
 
-Estudiante::Estudiante(const string& id_cuenta, const string& estado, const string& fecha_creacion, const string& correo, const string& contrasena, const string& telefono, const string& nombre, const string& apellido, const string& periodoAutorizacion, const string& cajonAsignado, const string& areaEstacionamiento, const string& numBoleta)
-          : Usuario(id_cuenta, estado, fecha_creacion, correo, contrasena, telefono, nombre, apellido, periodoAutorizacion, cajonAsignado, areaEstacionamiento),
+Estudiante::Estudiante(int id_cuenta, const string& estado, const string& fecha_creacion, const string& correo, const string& contrasenaHash, const string& telefono, const string& nombre, const string& apellido, const string& periodoAutorizacion, int idCajon, const string& zona, const string& numBoleta)
+          : Usuario(id_cuenta, estado, fecha_creacion, correo, contrasenaHash, telefono, nombre, apellido, periodoAutorizacion, idCajon, zona),
       numBoleta(numBoleta) {
 
 }

@@ -4,11 +4,11 @@
 using namespace std;
 
 // Constructor
-Admin::Admin(const string& id_cuenta, const string& estado, const string& fecha_creacion, const string& correo, const string& contrasena, const string& telefono, const string& nombre, const string& apellido, const string& id_admin, const string& nivel_acceso)
-    : CuentaPerfil(id_cuenta, estado, fecha_creacion, correo, contrasena, telefono, nombre, apellido), id_admin(id_admin), nivel_acceso(nivel_acceso) {}
+Admin::Admin(int id_cuenta, const string& estado, const string& fecha_creacion, const string& correo, const string& contrasenaHash, const string& telefono, const string& nombre, const string& apellido, int id_admin, const string& nivel_acceso)
+    : CuentaPerfil(id_cuenta, estado, fecha_creacion, correo, contrasenaHash, telefono, nombre, apellido), id_admin(id_admin), nivel_acceso(nivel_acceso) {}
 
 // Getters
-string Admin::getIdAdmin() const {
+int Admin::getIdAdmin() const {
     return id_admin;
 }
 

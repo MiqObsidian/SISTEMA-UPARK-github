@@ -4,8 +4,8 @@
 using namespace std;
 
 // Constructor
-Incidencia::Incidencia(const string& id_incidencia, const string& tipo_incidencia, const string& descripcion, const string& estado, time_t fecha_creacion, const string& id_cuenta)
-    : id_incidencia(id_incidencia), tipo_incidencia(tipo_incidencia), descripcion(descripcion), estado(estado), fecha_creacion(fecha_creacion), id_cuenta(id_cuenta) {}
+Incidencia::Incidencia(int id_incidencia, const string& tipo_incidencia, const string& descripcion, const string& estado, time_t fecha_creacion, int idRegistro, int idOperador)
+    : id_incidencia(id_incidencia), tipo_incidencia(tipo_incidencia), descripcion(descripcion), estado(estado), fecha_creacion(fecha_creacion), idRegistro(idRegistro), idOperador(idOperador) {}
 
     // Métodos (provisionales)
 void Incidencia::registrarIncidencia() {
@@ -18,7 +18,6 @@ void Incidencia::consultarIncidencia() const {
     cout << "Descripcion: " << descripcion << endl;
     cout << "Estado: " << estado << endl;
     cout << "Fecha: " << ctime(&fecha_creacion);
-    cout << "Cuenta: " << id_cuenta << endl;
 }
 
 void Incidencia::actualizarEstado(const string& nuevoEstado) {
@@ -27,7 +26,7 @@ void Incidencia::actualizarEstado(const string& nuevoEstado) {
 
 
 // Getters
-string Incidencia::getIdIncidencia() const {
+int Incidencia::getIdIncidencia() const {
     return id_incidencia;
 }
 
@@ -47,7 +46,11 @@ time_t Incidencia::getFechaCreacion() const {
     return fecha_creacion;
 }
 
-string Incidencia::getIdCuenta() const {
-    return id_cuenta;
+int Incidencia::getIdRegistro() const {
+    return idRegistro;
+}
+
+int Incidencia::getIdOperador() const {
+    return idOperador;
 }
 

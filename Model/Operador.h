@@ -8,12 +8,12 @@ using std::string;
 
 class Operador : public CuentaPerfil {
 private:
-    string id_operador;
+    int id_operador;
     string turno;
 
 public:
     // Constructor
-    Operador(const string& id_cuenta, const string& estado, const string& fecha_creacion, const string& correo, const string& contrasena, const string& telefono, const string& nombre, const string& apellido, const string& id_operador, const string& turno);
+    Operador(int id_cuenta, const string& estado, const string& fecha_creacion, const string& correo, const string& contrasenaHash, const string& telefono, const string& nombre, const string& apellido, int id_operador, const string& turno);
 
     // Métodos
     void registrarEntrada();
@@ -21,7 +21,7 @@ public:
     void consultarOcupacion();
 
     // Getters
-    string getIdOperador() const;
+    int getIdOperador() const;
     string getTurno() const;
 
     

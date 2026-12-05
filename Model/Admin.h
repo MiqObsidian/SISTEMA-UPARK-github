@@ -8,12 +8,12 @@ using std::string;
 
 class Admin : public CuentaPerfil {
 private:
-    string id_admin;
+    int id_admin;
     string nivel_acceso;
 
 public:
     // Constructor
-    Admin(const string& id_cuenta, const string& estado, const string& fecha_creacion, const string& correo, const string& contrasena, const string& telefono, const string& nombre, const string& apellido, const string& id_admin, const string& nivel_acceso);
+    Admin(int id_cuenta, const string& estado, const string& fecha_creacion, const string& correo, const string& contrasenaHash, const string& telefono, const string& nombre, const string& apellido, int id_admin, const string& nivel_acceso);
 
     // Métodos 
     void registrarBeneficiarios();
@@ -27,7 +27,7 @@ public:
     void consultarSalida();
 
     // Getters
-    string getIdAdmin() const;
+    int getIdAdmin() const;
     string getNivelAcceso() const;
 
 

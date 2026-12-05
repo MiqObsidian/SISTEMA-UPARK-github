@@ -8,18 +8,18 @@ using std::string; //Esto para no poner "std::" cada que declaramos una variable
 class CuentaPerfil {
 
     protected:
-    string id_cuenta;
+    int id_cuenta;
     string estado;
     string fecha_creacion;
     string correo;
-    string contrasena;
+    string contrasenaHash;
     string telefono;
     string nombre;
     string apellido;
 
     public:
     //CONTRUCTOR
-    CuentaPerfil(string _id_cuenta, string _estado, string _fecha_creacion, string _correo, string _contrasena, string _telefono, string _nombre, string _apellido);
+    CuentaPerfil(int _id_cuenta, string _estado, string _fecha_creacion, string _correo, string _contrasenaHash, string _telefono, string _nombre, string _apellido);
 
     virtual ~CuentaPerfil()= default;
 
@@ -30,11 +30,6 @@ class CuentaPerfil {
     void actualizarEstado();
     void cambiarContrasena();
 
-
 };
-
-
-
-
 
 #endif

@@ -5,22 +5,12 @@ using namespace std;
 using std::string;
 
 //Contructor
-Vehiculo::Vehiculo(string _idVehiculo, string _placa, string _marca, string _modelo, string _idBeneficiario)
-        : idVehiculo(_idVehiculo), placa(_placa), marca(_marca), modelo(_modelo), idBeneficiario(_idBeneficiario){}
-
-// Actualizar datos del vehículo
-void Vehiculo::actualizarDatos() {
-    cout << "Actualizacion de datos del vehiculo pendiente."<< endl;
-}
-
-// Verificar autorización
-void Vehiculo::verificarAutorizacion() {
-    cout << "Verificacion de autorizacion pendiente."<< endl;
-}
+Vehiculo::Vehiculo(int _idVehiculo, string _placa, string _marca, string _modelo, int _idBeneficiario, string _color, string _tipo)
+        : idVehiculo(_idVehiculo), placa(_placa), marca(_marca), modelo(_modelo), idBeneficiario(_idBeneficiario), color(_color), tipo(_tipo){}
 
 
 // Getters
-string Vehiculo::getIdVehiculo() const {
+int Vehiculo::getIdVehiculo() const {
     return idVehiculo;
 }
 
@@ -36,10 +26,17 @@ string Vehiculo::getModelo() const {
     return modelo;
 }
 
-string Vehiculo::getIdBeneficiario() const {
+int Vehiculo::getIdBeneficiario() const {
     return idBeneficiario;
 }
 
+string Vehiculo::getColor() const {
+    return color;
+}
+
+string Vehiculo::getTipo() const {
+    return tipo;
+}
 
 // Setters
 void Vehiculo::setPlaca(const string& placa) {
@@ -52,4 +49,12 @@ void Vehiculo::setMarca(const string& marca) {
 
 void Vehiculo::setModelo(const string& modelo) {
     this->modelo = modelo;
+}
+
+void Vehiculo::setColor(const string& color) {
+    this->color = color;
+}
+
+void Vehiculo::setTipo(const string& tipo) {
+    this->tipo = tipo;
 }

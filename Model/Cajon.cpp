@@ -7,7 +7,7 @@ using namespace std;
 
 
 // Constructor
-Cajon::Cajon(string _idCajon, string _estado, string _idUsuario, string _zona): idCajon{_idCajon}, estado(_estado), idUsuario(_idUsuario),zona(_zona){}
+Cajon::Cajon(int _idCajon, string _estado, string _zona): idCajon{_idCajon}, estado(_estado), zona(_zona){}
 
 // Métodos
 void Cajon::actualizarEstado(const string& nuevoEstado) {
@@ -15,21 +15,17 @@ void Cajon::actualizarEstado(const string& nuevoEstado) {
 }
 
 void Cajon::liberar() {
-    estado = "Disponible";
+    estado = "Libre";
 }
 
 
 // Getters
-string Cajon::getIdCajon() const {
+int Cajon::getIdCajon() const {
     return idCajon;
 }
 
 string Cajon::getEstado() const {
     return estado;
-}
-
-string Cajon::getIdUsuario() const {
-    return idUsuario;
 }
 
 string Cajon::getZona() const {
@@ -40,10 +36,6 @@ string Cajon::getZona() const {
 // Setters
 void Cajon::setEstado(const string& estado) {
     this->estado = estado;
-}
-
-void Cajon::setIdUsuario(const string& idUsuario) {
-    this->idUsuario = idUsuario;
 }
 
 void Cajon::setZona(const string& zona) {

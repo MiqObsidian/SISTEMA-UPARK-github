@@ -7,19 +7,17 @@ using std::string;
 
 class Vehiculo {
 private:
-    string idVehiculo;
+    int idVehiculo;
     string placa;
     string marca;
     string modelo;
-    string idBeneficiario;
+    int idBeneficiario;
+    string color;
+    string tipo;
 
 public:
     // Constructores
-    Vehiculo(string _idVehiculo, string _placa, string _marca, string _modelo, string _idBeneficiario);
-
-    // Métodos
-    void actualizarDatos();
-    void verificarAutorizacion();
+    Vehiculo(int _idVehiculo, string _placa, string _marca, string _modelo, int _idBeneficiario, string _color, string _tipo);
 
     // Getters
     /*
@@ -27,11 +25,13 @@ public:
     por ser una buena practica de programación, ya que con "const" le indicamos que ese método
     no puede modificar los parametros de ese objeto
     */
-    string getIdVehiculo() const;
+    int getIdVehiculo() const;
     string getPlaca() const;
     string getMarca() const;
     string getModelo() const;
-    string getIdBeneficiario() const;
+    int getIdBeneficiario() const;
+    string getColor() const;
+    string getTipo() const;
 
     // Setters
     /* 
@@ -44,6 +44,8 @@ public:
     void setPlaca(const string& placa);
     void setMarca(const string& marca);
     void setModelo(const string& modelo);
+    void setColor(const string& color);
+    void setTipo(const string& tipo);
 };
 
 #endif
