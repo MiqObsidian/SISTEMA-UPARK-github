@@ -15,6 +15,8 @@ struct BeneficiarioDTO {
     string apellido;
 
     string periodoAutorizacion;
+    string periodoInicio;   // "AAAA-MM-DD"
+    string periodoFin;      // "AAAA-MM-DD"
     string cajonAsignado;
     string areaEstacionamiento;
 
