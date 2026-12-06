@@ -1,0 +1,26 @@
+#include "AdminWindow.h"
+#include "AltasBajasPage.h"
+#include "DashboardPage.h"
+#include "HistorialPage.h"
+#include "UiUtils.h"
+#include "ZonasPage.h"
+
+AdminWindow::AdminWindow(QWidget* parent)
+    : BaseWindow(parent), paginaDashboard(new DashboardPage), paginaHistorial(new HistorialPage),
+      paginaAltasBajas(new AltasBajasPage), paginaZonas(new ZonasPage) {
+    setWindowTitle("UPARK - Administrador");
+    idxDashboard = agregarPagina("Dashboard", "dashboard", paginaDashboard);
+    idxHistorial = agregarPagina("Historial", "historial", paginaHistorial);
+    agregarPagina("Altas/Bajas", "altas_bajas", paginaAltasBajas);
+    // En Figma el menú dice "Mapa de estacionamiento"; es la pantalla "Gestión de zonas".
+    idxMapa = agregarPagina("Mapa de\nestacionamiento", "mapa", paginaZonas);
+    auto* avisos = ui::label("Sin avisos.", "lblVacio");
+    avisos->setAlignment(Qt::AlignCenter);
+    agregarPagina("Avisos", "avisos_incidencias", avisos);
+
+    // Accesos rápidos del dashboard hacia pantallas del administrador (entrada/salida son del operador).
+    connect(paginaDashboard, &DashboardPage::accionRequested, this, [this](const QString& k) {
+        if (k == "mapa") mostrarPagina(idxMapa);
+        else if (k == "dentro") mostrarPagina(idxHistorial);
+    });
+}
