@@ -15,7 +15,7 @@ create table CuentaPerfil (
 );
 
 create table Administradores(
-Id_Admin int identity(1,1) primary key,
+Id_Admin int primary key,
 Nivel_Acceso varchar(20),
 FOREIGN KEY (Id_Admin) REFERENCES CuentaPerfil(id_cuenta));
 
@@ -25,7 +25,7 @@ Nombre_Zona varchar(35),
 Capacidad_Total int);
 
 create table Operador(
-Id_Operador int identity(1,1) primary key,
+Id_Operador int primary key,
 Estacionamiento varchar(25),
 Turno varchar(20),
 FOREIGN KEY (Id_Operador) REFERENCES CuentaPerfil(id_cuenta));
@@ -43,18 +43,15 @@ foreign key (Admin_Id) references Administradores(Id_Admin)
 );
 
 CREATE TABLE Beneficiario(
-    Id_Beneficiario INT IDENTITY(1,1) PRIMARY KEY,
-    Nombre VARCHAR(50) NOT NULL,
-    Apellido VARCHAR(50) NOT NULL,
+    Id_Beneficiario INT PRIMARY KEY,
     Periodo VARCHAR(15),
+    Periodo_Inicio DATE,
+    Periodo_Fin DATE,
     Tipo_Beneficiario VARCHAR(20),
-    Correo VARCHAR(100),
-    Estado BIT DEFAULT 1,
-    Telefono VARCHAR(10),
     Cajon_Id INT NOT NULL UNIQUE,
 
-    FOREIGN KEY (Cajon_Id)
-        REFERENCES Cajones(Id_Cajon)
+    FOREIGN KEY (Id_Beneficiario) REFERENCES CuentaPerfil(id_cuenta),
+    FOREIGN KEY (Cajon_Id) REFERENCES Cajones(Id_Cajon)
 );
 
 CREATE TABLE Estudiante (
@@ -112,3 +109,67 @@ Operador_Id int,
 foreign key (Registro_Id) references Registros(Id_Registro),
 foreign key (Operador_Id) references Operador(Id_Operador)
 );
+
+
+-- 1. Cuentas en CuentaPerfil (id_cuenta 1 = Admin, 2 = Operador, 3 = Estudiante, 4 = Docente)
+INSERT INTO CuentaPerfil (estado, fecha_creacion, correo, Usuario, Contrasena_Hash, telefono, nombre, apellido, tipo_cuenta)
+VALUES 
+('Activo', GETDATE(), 'admin@ipn.mx', 'admin1', 'hash_de_prueba', '5511111111', 'Ana', 'Lopez', 'Admin'),
+('Activo', GETDATE(), 'operador@ipn.mx', 'oper1', 'hash_de_prueba', '5522222222', 'Luis', 'Perez', 'Operador'),
+('Activo', GETDATE(), 'carlos@ipn.mx', 'carlos23', 'hash_de_prueba', '5512345678', 'Carlos', 'Hernandez', 'Estudiante'),
+('Activo', GETDATE(), 'docente@ipn.mx', 'docente1', 'hash_de_prueba', '5533333333', 'Maria', 'Gomez', 'DocenteProfesor');
+
+-- 2. Administrador (Id_Admin = 1, apunta a Ana Lopez)
+INSERT INTO Administradores (Id_Admin, Nivel_Acceso) 
+VALUES (1, 'Total');
+
+-- 3. Operador (Id_Operador = 2, apunta a Luis Perez)
+INSERT INTO Operador (Id_Operador, Estacionamiento, Turno) 
+VALUES (2, 'Principal', 'Matutino');
+
+-- 4. Zonas y Cajones (Id_Cajon 1 y 2)
+INSERT INTO Zonas (Nombre_Zona, Capacidad_Total) 
+VALUES ('Zona A', 50);
+
+INSERT INTO Cajones (Num_cajon, Estado, Zona_Id, Admin_Id) 
+VALUES 
+(1, 'Ocupado', 1, 1),
+(2, 'Ocupado', 1, 1);
+
+-- 5. Beneficiarios (Id_Beneficiario 3 = Estudiante, 4 = DocenteProfesor)
+INSERT INTO Beneficiario (Id_Beneficiario, Periodo, Tipo_Beneficiario, Cajon_Id)
+VALUES 
+(3, '2026-2027', 'Estudiante', 1),
+(4, '2026-2027', 'DocenteProfesor', 2);
+
+-- 6. Subtipos: Estudiante (boleta 2025630123) y DocenteProfesor
+INSERT INTO Estudiante (Id_Beneficiario, Num_Boleta) 
+VALUES (3, '2025630123');
+
+INSERT INTO DocenteProfesor (Id_Beneficiario, Num_Empleado) 
+VALUES (4, 'EMP-9876');
+
+-- 7. Vehículos asociados a los beneficiarios
+INSERT INTO Vehiculo (Placas, Beneficiario_Id, Fabricante, Modelo, Color, Tipo, Estatus)
+VALUES 
+('ABC1234', 3, 'Nissan', 'Versa', 'Rojo', 'Sedan', 1),
+('DEF5678', 4, 'Toyota', 'Corolla', 'Gris', 'Sedan', 1);
+
+
+
+
+select b.Id_Beneficiario, cp.nombre, c.Num_cajon, e.Num_Boleta, d.Num_Empleado
+from Beneficiario b
+left join CuentaPerfil cp on b.Id_Beneficiario = cp.id_cuenta
+left join Cajones c on b.Cajon_Id = c.Id_Cajon
+left join Estudiante e on b.Id_Beneficiario = e.Id_Beneficiario
+left join DocenteProfesor d on b.Id_Beneficiario = d.Id_Beneficiario;
+
+
+
+select Id_Beneficiario, Periodo, Periodo_Inicio, Periodo_Fin from Beneficiario;
+
+update Beneficiario set Periodo_Inicio = '2026-08-01', Periodo_Fin = '2027-07-31';
+
+
+insert into Cajones (Num_cajon, Estado, Zona_Id, Admin_Id) values (3, 'Libre', 1, 1);
