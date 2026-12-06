@@ -43,21 +43,23 @@ vector<BeneficiarioDTO> BeneficiarioRepository::obtenerTodos() {
     }
 
     // Consulta SQL para obtener todos los beneficiarios.
-    const SQLCHAR consulta[] =
+        const SQLCHAR consulta[] =
         "SELECT "
         "b.Id_Beneficiario, "
-        "CONVERT(VARCHAR(5), b.Estado), "
-        "CAST('' AS VARCHAR(10)), "
-        "b.Correo, "
-        "b.Telefono, "
-        "b.Nombre, "
-        "b.Apellido, "
+        "cp.estado, "
+        "CONVERT(VARCHAR(10), cp.fecha_creacion, 120), "
+        "cp.correo, "
+        "cp.telefono, "
+        "cp.nombre, "
+        "cp.apellido, "
         "b.Periodo, "
         "CONVERT(VARCHAR(20), c.Num_cajon), "
         "z.Nombre_Zona, "
         "b.Tipo_Beneficiario, "
         "COALESCE(e.Num_Boleta, d.Num_Empleado, '') "
         "FROM Beneficiario b "
+        "INNER JOIN CuentaPerfil cp "
+        "ON b.Id_Beneficiario = cp.id_cuenta "
         "INNER JOIN Cajones c "
         "ON b.Cajon_Id = c.Id_Cajon "
         "LEFT JOIN Zonas z "
@@ -249,21 +251,22 @@ bool BeneficiarioRepository::buscarPorIdentificador(const string& identificador,
 
     // Mismas 12 columnas que obtenerTodos, con ISNULL para evitar valores NULL.
     // Los dos ? reciben el mismo valor: uno para boleta y otro para empleado.
-    const string sql =
+        const string sql =
         "SELECT "
         "CONVERT(VARCHAR(10), b.Id_Beneficiario), "
-        "CONVERT(VARCHAR(5), b.Estado), "
-        "CAST('' AS VARCHAR(10)), "
-        "ISNULL(b.Correo, ''), "
-        "ISNULL(b.Telefono, ''), "
-        "b.Nombre, "
-        "b.Apellido, "
+        "ISNULL(cp.estado, ''), "
+        "ISNULL(CONVERT(VARCHAR(10), cp.fecha_creacion, 120), ''), "
+        "ISNULL(cp.correo, ''), "
+        "ISNULL(cp.telefono, ''), "
+        "cp.nombre, "
+        "cp.apellido, "
         "ISNULL(b.Periodo, ''), "
         "CONVERT(VARCHAR(20), c.Num_cajon), "
         "ISNULL(z.Nombre_Zona, ''), "
         "ISNULL(b.Tipo_Beneficiario, ''), "
         "COALESCE(e.Num_Boleta, d.Num_Empleado, '') "
         "FROM Beneficiario b "
+        "INNER JOIN CuentaPerfil cp ON b.Id_Beneficiario = cp.id_cuenta "
         "INNER JOIN Cajones c ON b.Cajon_Id = c.Id_Cajon "
         "LEFT JOIN Zonas z ON c.Zona_Id = z.Id_Zona "
         "LEFT JOIN Estudiante e ON b.Id_Beneficiario = e.Id_Beneficiario "
@@ -324,9 +327,11 @@ bool BeneficiarioRepository::insertar(const BeneficiarioDTO& beneficiario, int& 
 
     Sentencia consulta(conexion);
 
+    const string estado = beneficiario.estado.empty() ? "Activo" : beneficiario.estado;
+
     // Todo en una transaccion: si algo falla (XACT_ABORT), se revierte completo.
     // SET NOCOUNT ON evita resultados de "filas afectadas" antes del SELECT final.
-    const string sql =
+        const string sql =
         "SET NOCOUNT ON; "
         "SET XACT_ABORT ON; "
         "BEGIN TRAN; "
@@ -334,14 +339,17 @@ bool BeneficiarioRepository::insertar(const BeneficiarioDTO& beneficiario, int& 
         "INNER JOIN Zonas z ON c.Zona_Id = z.Id_Zona "
         "WHERE c.Num_cajon = ? AND z.Nombre_Zona = ?); "                         // 1, 2
         "IF @cajon IS NULL THROW 50001, 'El cajon indicado no existe.', 1; "
-        "INSERT INTO Beneficiario (Nombre, Apellido, Periodo, Tipo_Beneficiario, "
-        "Correo, Estado, Telefono, Cajon_Id) "
-        "VALUES (?, ?, ?, ?, ?, ?, ?, @cajon); "                                 // 3 a 9
+        "INSERT INTO CuentaPerfil (estado, fecha_creacion, correo, telefono, "
+        "nombre, apellido, tipo_cuenta) "
+        "VALUES (?, CAST(SYSDATETIME() AS DATE), ?, ?, ?, ?, ?); "               // 3 a 8
         "DECLARE @id INT = SCOPE_IDENTITY(); "
-        "IF ? = 'Estudiante' "                                                    // 10
-        "INSERT INTO Estudiante (Id_Beneficiario, Num_Boleta) VALUES (@id, ?); "  // 11
+        "INSERT INTO Beneficiario (Id_Beneficiario, Periodo, Periodo_Inicio, "
+        "Periodo_Fin, Tipo_Beneficiario, Cajon_Id) "
+        "VALUES (@id, ?, CONVERT(DATE, ?, 23), CONVERT(DATE, ?, 23), ?, @cajon); " // 9 a 12
+        "IF ? = 'Estudiante' "                                                    // 13
+        "INSERT INTO Estudiante (Id_Beneficiario, Num_Boleta) VALUES (@id, ?); "  // 14
         "ELSE "
-        "INSERT INTO DocenteProfesor (Id_Beneficiario, Num_Empleado) VALUES (@id, ?); " // 12
+        "INSERT INTO DocenteProfesor (Id_Beneficiario, Num_Empleado) VALUES (@id, ?); " // 15
         "COMMIT; "
         "SELECT @id;";
 
@@ -352,16 +360,19 @@ bool BeneficiarioRepository::insertar(const BeneficiarioDTO& beneficiario, int& 
 
     consulta.bindEntero(1, numCajon);
     consulta.bindTexto(2, beneficiario.areaEstacionamiento);
-    consulta.bindTexto(3, beneficiario.nombre);
-    consulta.bindTexto(4, beneficiario.apellido);
-    consulta.bindTexto(5, beneficiario.periodoAutorizacion);
-    consulta.bindTexto(6, beneficiario.tipoBeneficiario);
-    consulta.bindTexto(7, beneficiario.correo);
-    consulta.bindEntero(8, beneficiario.estado == "0" ? 0 : 1);
-    consulta.bindTexto(9, beneficiario.telefono);
-    consulta.bindTexto(10, beneficiario.tipoBeneficiario);
-    consulta.bindTexto(11, beneficiario.identificadorInstitucional);
-    consulta.bindTexto(12, beneficiario.identificadorInstitucional);
+    consulta.bindTexto(3, estado);
+    consulta.bindTexto(4, beneficiario.correo);
+    consulta.bindTexto(5, beneficiario.telefono);
+    consulta.bindTexto(6, beneficiario.nombre);
+    consulta.bindTexto(7, beneficiario.apellido);
+    consulta.bindTexto(8, beneficiario.tipoBeneficiario);
+    consulta.bindTexto(9, beneficiario.periodoAutorizacion);
+    consulta.bindTexto(10, beneficiario.periodoInicio);
+    consulta.bindTexto(11, beneficiario.periodoFin);
+    consulta.bindTexto(12, beneficiario.tipoBeneficiario);
+    consulta.bindTexto(13, beneficiario.tipoBeneficiario);
+    consulta.bindTexto(14, beneficiario.identificadorInstitucional);
+    consulta.bindTexto(15, beneficiario.identificadorInstitucional);
 
     if (!consulta.ejecutar()) {
         ultimoError = consulta.getUltimoError();
@@ -397,12 +408,19 @@ bool BeneficiarioRepository::actualizar(const BeneficiarioDTO& beneficiario) {
 
     Sentencia consulta(conexion);
 
+    const string estado = beneficiario.estado.empty() ? "Activo" : beneficiario.estado;
+
     const string sql =
         "SET NOCOUNT ON; "
-        "UPDATE Beneficiario SET Nombre = ?, Apellido = ?, Periodo = ?, "
-        "Correo = ?, Estado = ?, Telefono = ? "
-        "WHERE Id_Beneficiario = ?; "
-        "SELECT @@ROWCOUNT;";
+        "SET XACT_ABORT ON; "
+        "BEGIN TRAN; "
+        "UPDATE CuentaPerfil SET nombre = ?, apellido = ?, correo = ?, "
+        "telefono = ?, estado = ? "
+        "WHERE id_cuenta = ?; "                                                  // 1 a 6
+        "DECLARE @filas INT = @@ROWCOUNT; "
+        "UPDATE Beneficiario SET Periodo = ? WHERE Id_Beneficiario = ?; "        // 7, 8
+        "COMMIT; "
+        "SELECT @filas;";
 
     if (!consulta.preparar(sql)) {
         ultimoError = consulta.getUltimoError();
@@ -411,11 +429,90 @@ bool BeneficiarioRepository::actualizar(const BeneficiarioDTO& beneficiario) {
 
     consulta.bindTexto(1, beneficiario.nombre);
     consulta.bindTexto(2, beneficiario.apellido);
-    consulta.bindTexto(3, beneficiario.periodoAutorizacion);
-    consulta.bindTexto(4, beneficiario.correo);
-    consulta.bindEntero(5, beneficiario.estado == "0" ? 0 : 1);
-    consulta.bindTexto(6, beneficiario.telefono);
-    consulta.bindEntero(7, id);
+    consulta.bindTexto(3, beneficiario.correo);
+    consulta.bindTexto(4, beneficiario.telefono);
+    consulta.bindTexto(5, estado);
+    consulta.bindEntero(6, id);
+    consulta.bindTexto(7, beneficiario.periodoAutorizacion);
+    consulta.bindEntero(8, id);
+
+    
+    if (!consulta.ejecutar()) {
+        ultimoError = consulta.getUltimoError();
+        return false;
+    }
+
+    if (!consulta.siguiente() || consulta.leerEntero(1) == 0) {
+        ultimoError = "No existe un beneficiario con ese id.";
+        return false;
+    }
+
+    return true;
+}
+
+// Verificar si el periodo de autorizacion esta vigente hoy
+bool BeneficiarioRepository::periodoVigente(int idBeneficiario, bool& vigente) {
+
+    ultimoError.clear();
+    vigente = false;
+
+    if (!conexion.estaConectado()) {
+        ultimoError = "No existe una conexion activa con la base de datos.";
+        return false;
+    }
+
+    Sentencia consulta(conexion);
+
+    const string sql =
+        "SELECT CASE WHEN CAST(SYSDATETIME() AS DATE) "
+        "BETWEEN Periodo_Inicio AND Periodo_Fin THEN 1 ELSE 0 END "
+        "FROM Beneficiario WHERE Id_Beneficiario = ?";
+
+    if (!consulta.preparar(sql)) {
+        ultimoError = consulta.getUltimoError();
+        return false;
+    }
+
+    consulta.bindEntero(1, idBeneficiario);
+
+    if (!consulta.ejecutar()) {
+        ultimoError = consulta.getUltimoError();
+        return false;
+    }
+
+    if (!consulta.siguiente()) {
+        ultimoError = "No existe un beneficiario con ese id.";
+        return false;
+    }
+
+    vigente = (consulta.leerEntero(1) == 1);
+    return true;
+}
+
+// Cambiar el estado de la cuenta de un beneficiario
+bool BeneficiarioRepository::cambiarEstado(int idBeneficiario, const string& nuevoEstado) {
+
+    ultimoError.clear();
+
+    if (!conexion.estaConectado()) {
+        ultimoError = "No existe una conexion activa con la base de datos.";
+        return false;
+    }
+
+    Sentencia consulta(conexion);
+
+    const string sql =
+        "SET NOCOUNT ON; "
+        "UPDATE CuentaPerfil SET estado = ? WHERE id_cuenta = ?; "
+        "SELECT @@ROWCOUNT;";
+
+    if (!consulta.preparar(sql)) {
+        ultimoError = consulta.getUltimoError();
+        return false;
+    }
+
+    consulta.bindTexto(1, nuevoEstado);
+    consulta.bindEntero(2, idBeneficiario);
 
     if (!consulta.ejecutar()) {
         ultimoError = consulta.getUltimoError();
@@ -430,6 +527,48 @@ bool BeneficiarioRepository::actualizar(const BeneficiarioDTO& beneficiario) {
     return true;
 }
 
+// Renovar el periodo de autorizacion
+bool BeneficiarioRepository::renovarPeriodo(int idBeneficiario, const string& periodo, const string& inicio, const string& fin) {
+
+    ultimoError.clear();
+
+    if (!conexion.estaConectado()) {
+        ultimoError = "No existe una conexion activa con la base de datos.";
+        return false;
+    }
+
+    Sentencia consulta(conexion);
+
+    const string sql =
+        "SET NOCOUNT ON; "
+        "UPDATE Beneficiario SET Periodo = ?, "
+        "Periodo_Inicio = CONVERT(DATE, ?, 23), "
+        "Periodo_Fin = CONVERT(DATE, ?, 23) "
+        "WHERE Id_Beneficiario = ?; "
+        "SELECT @@ROWCOUNT;";
+
+    if (!consulta.preparar(sql)) {
+        ultimoError = consulta.getUltimoError();
+        return false;
+    }
+
+    consulta.bindTexto(1, periodo);
+    consulta.bindTexto(2, inicio);
+    consulta.bindTexto(3, fin);
+    consulta.bindEntero(4, idBeneficiario);
+
+    if (!consulta.ejecutar()) {
+        ultimoError = consulta.getUltimoError();
+        return false;
+    }
+
+    if (!consulta.siguiente() || consulta.leerEntero(1) == 0) {
+        ultimoError = "No existe un beneficiario con ese id.";
+        return false;
+    }
+
+    return true;
+}
 
 // Obtener el ultimo error del repositorio.
 string BeneficiarioRepository::getUltimoError() const {

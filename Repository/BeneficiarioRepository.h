@@ -36,6 +36,15 @@ public:
     // Actualizar datos basicos de un beneficiario existente (por idBeneficiario).
     bool actualizar(const BeneficiarioDTO& beneficiario);
 
+    // Indica si hoy esta dentro del periodo de autorizacion del beneficiario.
+    bool periodoVigente(int idBeneficiario, bool& vigente);
+
+    // Cambiar el estado de la cuenta: "Activo" o "Inactivo"
+    bool cambiarEstado(int idBeneficiario, const string& nuevoEstado);
+
+    // Renovar el periodo de autorizacion (texto y fechas AAAA-MM-DD)
+    bool renovarPeriodo(int idBeneficiario, const string& periodo, const string& inicio, const string& fin);
+
     // Consultar el último error
     string getUltimoError() const;
 };

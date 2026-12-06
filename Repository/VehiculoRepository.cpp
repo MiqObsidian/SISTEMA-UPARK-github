@@ -153,6 +153,66 @@ int VehiculoRepository::contarPorBeneficiario(int idBeneficiario) {
     return consulta.leerEntero(1);
 }
 
+// Modificar un vehiculo (por ejemplo, cambio de placas)
+bool VehiculoRepository::actualizar(const VehiculoDTO& vehiculo) {
+
+    ultimoError.clear();
+
+    if (!conexion.estaConectado()) {
+        ultimoError = "No existe una conexion activa con la base de datos.";
+        return false;
+    }
+
+    int idVehiculo = 0;
+    int idBeneficiario = 0;
+    try {
+        idVehiculo = stoi(vehiculo.idVehiculo);
+        idBeneficiario = stoi(vehiculo.idBeneficiario);
+    } catch (...) {
+        ultimoError = "El id del vehiculo o del beneficiario no es valido.";
+        return false;
+    }
+
+    Sentencia consulta(conexion);
+
+    const string sql =
+        "SET NOCOUNT ON; "
+        "SET XACT_ABORT ON; "
+        "BEGIN TRAN; "
+        "IF NOT EXISTS (SELECT 1 FROM Vehiculo WITH (UPDLOCK) "
+        "WHERE Id_Vehiculo = ? AND Beneficiario_Id = ?) "                           // 1, 2
+        "THROW 50031, 'El vehiculo no existe o no pertenece al beneficiario.', 1; "
+        "IF EXISTS (SELECT 1 FROM Registros "
+        "WHERE Vehiculo_Id = ? AND FechaHora_Salida IS NULL) "                      // 3
+        "THROW 50030, 'No se puede modificar un vehiculo que esta dentro del estacionamiento.', 1; "
+        "UPDATE Vehiculo SET Placas = ?, Fabricante = ?, Modelo = ?, "
+        "Color = ?, Tipo = ? WHERE Id_Vehiculo = ?; "                               // 4 a 9
+        "COMMIT; "
+        "SELECT 1;";
+
+    if (!consulta.preparar(sql)) {
+        ultimoError = consulta.getUltimoError();
+        return false;
+    }
+
+    consulta.bindEntero(1, idVehiculo);
+    consulta.bindEntero(2, idBeneficiario);
+    consulta.bindEntero(3, idVehiculo);
+    consulta.bindTexto(4, vehiculo.placa);
+    consulta.bindTexto(5, vehiculo.marca);
+    consulta.bindTexto(6, vehiculo.modelo);
+    consulta.bindTexto(7, vehiculo.color);
+    consulta.bindTexto(8, vehiculo.tipo);
+    consulta.bindEntero(9, idVehiculo);
+
+    if (!consulta.ejecutar()) {
+        ultimoError = consulta.getUltimoError();
+        return false;
+    }
+
+    return true;
+}
+
 // Obtener el ultimo error del repositorio.
 string VehiculoRepository::getUltimoError() const {
     return ultimoError;

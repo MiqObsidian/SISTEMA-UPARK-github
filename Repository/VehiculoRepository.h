@@ -28,6 +28,9 @@ public:
     // Contar los vehiculos de un beneficiario. Devuelve -1 si hubo error.
     int contarPorBeneficiario(int idBeneficiario);
 
+    // Modificar los datos de un vehiculo (idVehiculo e idBeneficiario del DTO)
+    bool actualizar(const VehiculoDTO& vehiculo);
+
     // Consultar el último error
     string getUltimoError() const;
 };
