@@ -98,3 +98,12 @@ ResultadoDTO BeneficiarioController::actualizarVehiculo(const string& identifica
     }
     return vehiculos.actualizar(identificador, datos);
 }
+
+// Cambiar el cajon asignado
+ResultadoDTO BeneficiarioController::cambiarCajon(const string& identificador, int numCajon, const string& zona) {
+    ResultadoDTO permiso = ctrl::exigirAdmin(sesion);
+    if (!permiso.exito) {
+        return permiso;
+    }
+    return beneficiarios.cambiarCajon(identificador, numCajon, zona);
+}

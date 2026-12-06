@@ -32,6 +32,7 @@ public:
     ResultadoDTO darDeBaja(const string& identificador);
     ResultadoDTO reactivar(const string& identificador);
     ResultadoDTO listar(vector<BeneficiarioDTO>& lista);
+    ResultadoDTO cambiarCajon(const string& identificador, int numCajon, const string& zona);
 
     // Admin u Operador
     ResultadoDTO consultar(const string& identificador, BeneficiarioDTO& beneficiario);
