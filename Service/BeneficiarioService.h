@@ -37,7 +37,11 @@ public:
     // Renovar el periodo de autorizacion (nuevo semestre)
     ResultadoDTO renovarPeriodo(const string& identificador, const string& periodo,
                                 const string& inicio, const string& fin);
+    
 
+    // Cambiar el cajon asignado (por ejemplo, tras el sorteo de un nuevo semestre)
+    ResultadoDTO cambiarCajon(const string& identificador, int numCajon, const string& zona);
+    
     // Baja y reactivacion
     ResultadoDTO darDeBaja(const string& identificador);
     ResultadoDTO reactivar(const string& identificador);

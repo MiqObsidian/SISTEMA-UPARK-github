@@ -56,7 +56,9 @@ vector<BeneficiarioDTO> BeneficiarioRepository::obtenerTodos() {
         "CONVERT(VARCHAR(20), c.Num_cajon), "
         "z.Nombre_Zona, "
         "b.Tipo_Beneficiario, "
-        "COALESCE(e.Num_Boleta, d.Num_Empleado, '') "
+        "COALESCE(e.Num_Boleta, d.Num_Empleado, ''), "
+        "CONVERT(VARCHAR(10), b.Periodo_Inicio, 120), "
+        "CONVERT(VARCHAR(10), b.Periodo_Fin, 120) "
         "FROM Beneficiario b "
         "INNER JOIN CuentaPerfil cp "
         "ON b.Id_Beneficiario = cp.id_cuenta "
@@ -227,6 +229,22 @@ vector<BeneficiarioDTO> BeneficiarioRepository::obtenerTodos() {
             (indicador == SQL_NULL_DATA) ? "" :
             reinterpret_cast<char*>(dato);
 
+                // Columna 13: Inicio del periodo
+        SQLGetData(sentencia, 13, SQL_C_CHAR,
+                   dato, sizeof(dato), &indicador);
+
+        beneficiario.periodoInicio =
+            (indicador == SQL_NULL_DATA) ? "" :
+            reinterpret_cast<char*>(dato);
+
+        // Columna 14: Fin del periodo
+        SQLGetData(sentencia, 14, SQL_C_CHAR,
+                   dato, sizeof(dato), &indicador);
+
+        beneficiario.periodoFin =
+            (indicador == SQL_NULL_DATA) ? "" :
+            reinterpret_cast<char*>(dato);
+
         // Agregar el beneficiario al vector.
         beneficiarios.push_back(beneficiario);
     }
@@ -264,7 +282,9 @@ bool BeneficiarioRepository::buscarPorIdentificador(const string& identificador,
         "CONVERT(VARCHAR(20), c.Num_cajon), "
         "ISNULL(z.Nombre_Zona, ''), "
         "ISNULL(b.Tipo_Beneficiario, ''), "
-        "COALESCE(e.Num_Boleta, d.Num_Empleado, '') "
+        "COALESCE(e.Num_Boleta, d.Num_Empleado, ''), "
+        "ISNULL(CONVERT(VARCHAR(10), b.Periodo_Inicio, 120), ''), "
+        "ISNULL(CONVERT(VARCHAR(10), b.Periodo_Fin, 120), '') "
         "FROM Beneficiario b "
         "INNER JOIN CuentaPerfil cp ON b.Id_Beneficiario = cp.id_cuenta "
         "INNER JOIN Cajones c ON b.Cajon_Id = c.Id_Cajon "
@@ -303,6 +323,8 @@ bool BeneficiarioRepository::buscarPorIdentificador(const string& identificador,
     resultado.areaEstacionamiento       = consulta.leerTexto(10);
     resultado.tipoBeneficiario          = consulta.leerTexto(11);
     resultado.identificadorInstitucional = consulta.leerTexto(12);
+    resultado.periodoInicio             = consulta.leerTexto(13);
+    resultado.periodoFin                = consulta.leerTexto(14);
 
     return true;
 }
@@ -564,6 +586,62 @@ bool BeneficiarioRepository::renovarPeriodo(int idBeneficiario, const string& pe
 
     if (!consulta.siguiente() || consulta.leerEntero(1) == 0) {
         ultimoError = "No existe un beneficiario con ese id.";
+        return false;
+    }
+
+    return true;
+}
+
+// Cambiar el cajon asignado a un beneficiario
+bool BeneficiarioRepository::cambiarCajon(int idBeneficiario, int numCajon, const string& zona) {
+
+    ultimoError.clear();
+
+    if (!conexion.estaConectado()) {
+        ultimoError = "No existe una conexion activa con la base de datos.";
+        return false;
+    }
+
+    Sentencia consulta(conexion);
+
+    const string sql =
+        "SET NOCOUNT ON; "
+        "SET XACT_ABORT ON; "
+        "BEGIN TRAN; "
+        "DECLARE @id INT = ?; "                                                     // 1
+        "IF NOT EXISTS (SELECT 1 FROM Beneficiario WITH (UPDLOCK) "
+        "WHERE Id_Beneficiario = @id) "
+        "THROW 50040, 'El beneficiario no existe.', 1; "
+        "DECLARE @cajon INT = (SELECT c.Id_Cajon FROM Cajones c "
+        "INNER JOIN Zonas z ON c.Zona_Id = z.Id_Zona "
+        "WHERE c.Num_cajon = ? AND z.Nombre_Zona = ?); "                            // 2, 3
+        "IF @cajon IS NULL THROW 50041, 'El cajon indicado no existe.', 1; "
+        "IF EXISTS (SELECT 1 FROM Beneficiario "
+        "WHERE Id_Beneficiario = @id AND Cajon_Id = @cajon) "
+        "THROW 50042, 'El beneficiario ya tiene asignado ese cajon.', 1; "
+        "IF EXISTS (SELECT 1 FROM Beneficiario WHERE Cajon_Id = @cajon) "
+        "THROW 50043, 'El cajon indicado ya esta asignado a otro beneficiario.', 1; "
+        "IF EXISTS (SELECT 1 FROM Cajones "
+        "WHERE Id_Cajon = @cajon AND Estado = 'Deshabilitado') "
+        "THROW 50044, 'El cajon indicado esta deshabilitado.', 1; "
+        "IF EXISTS (SELECT 1 FROM Registros "
+        "WHERE Beneficiario_Id = @id AND FechaHora_Salida IS NULL) "
+        "THROW 50045, 'No se puede cambiar el cajon: el beneficiario tiene un vehiculo dentro.', 1; "
+        "UPDATE Beneficiario SET Cajon_Id = @cajon WHERE Id_Beneficiario = @id; "
+        "COMMIT; "
+        "SELECT 1;";
+
+    if (!consulta.preparar(sql)) {
+        ultimoError = consulta.getUltimoError();
+        return false;
+    }
+
+    consulta.bindEntero(1, idBeneficiario);
+    consulta.bindEntero(2, numCajon);
+    consulta.bindTexto(3, zona);
+
+    if (!consulta.ejecutar()) {
+        ultimoError = consulta.getUltimoError();
         return false;
     }
 

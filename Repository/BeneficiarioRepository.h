@@ -45,6 +45,9 @@ public:
     // Renovar el periodo de autorizacion (texto y fechas AAAA-MM-DD)
     bool renovarPeriodo(int idBeneficiario, const string& periodo, const string& inicio, const string& fin);
 
+    // Cambiar el cajon asignado a un beneficiario (numero de cajon y zona)
+    bool cambiarCajon(int idBeneficiario, int numCajon, const string& zona);
+
     // Consultar el último error
     string getUltimoError() const;
 };

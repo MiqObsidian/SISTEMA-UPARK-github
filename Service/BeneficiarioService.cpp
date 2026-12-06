@@ -280,3 +280,28 @@ ResultadoDTO BeneficiarioService::listar(vector<BeneficiarioDTO>& lista) {
 
     return resultado(true, "Beneficiarios encontrados: " + to_string(lista.size()) + ".");
 }
+
+// Cambiar el cajon asignado a un beneficiario
+ResultadoDTO BeneficiarioService::cambiarCajon(const string& identificador, int numCajon, const string& zona) {
+
+    string ident = recortar(identificador);
+    string z = recortar(zona);
+
+    if (ident.empty()) {
+        return resultado(false, "Debe indicar la boleta o numero de empleado.");
+    }
+    if (numCajon <= 0 || z.empty()) {
+        return resultado(false, "Debe indicar el numero de cajon y la zona.");
+    }
+
+    BeneficiarioDTO b;
+    if (!beneficiarios.buscarPorIdentificador(ident, b)) {
+        return resultado(false, limpiarError(beneficiarios.getUltimoError()));
+    }
+
+    if (!beneficiarios.cambiarCajon(stoi(b.idBeneficiario), numCajon, z)) {
+        return resultado(false, limpiarError(beneficiarios.getUltimoError()));
+    }
+
+    return resultado(true, "Cajon actualizado.");
+}
