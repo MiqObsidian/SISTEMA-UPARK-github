@@ -210,3 +210,40 @@ ResultadoDTO AccesoService::consultarHistorial(const string& identificador, vect
 
     return resultado(true, "Movimientos encontrados: " + to_string(lista.size()) + ".");
 }
+
+ResultadoDTO AccesoService::consultarHistorialPorFiltros(
+    const string& fecha, const string& zona, const string& operador, const string& turno,
+    vector<HistorialDTO>& lista) {
+    if (fecha.size() != 10 || fecha[4] != '-' || fecha[7] != '-') {
+        return resultado(false, "La fecha del historial debe tener formato AAAA-MM-DD.");
+    }
+
+    lista = registros.obtenerHistorial(fecha, zona, operador, turno);
+    if (lista.empty() && !registros.getUltimoError().empty()) {
+        return resultado(false, limpiarError(registros.getUltimoError()));
+    }
+    return resultado(true, "Registros encontrados: " + to_string(lista.size()) + ".");
+}
+
+ResultadoDTO AccesoService::consultarOpcionesHistorial(
+    vector<string>& zonas, vector<string>& operadores, vector<string>& turnos) {
+    if (!registros.obtenerOpcionesHistorial(zonas, operadores, turnos)) {
+        return resultado(false, limpiarError(registros.getUltimoError()));
+    }
+    return resultado(true, "Filtros de historial cargados.");
+}
+
+ResultadoDTO AccesoService::consultarUltimosMovimientos(vector<MovimientoDTO>& lista) {
+    lista = registros.obtenerUltimosMovimientos();
+    if (lista.empty() && !registros.getUltimoError().empty()) {
+        return resultado(false, limpiarError(registros.getUltimoError()));
+    }
+    return resultado(true, "Movimientos recientes: " + to_string(lista.size()) + ".");
+}
+
+ResultadoDTO AccesoService::consultarConteosDeHoy(int& entradas, int& salidas) {
+    if (!registros.obtenerConteosDeHoy(entradas, salidas)) {
+        return resultado(false, limpiarError(registros.getUltimoError()));
+    }
+    return resultado(true, "Resumen diario consultado.");
+}

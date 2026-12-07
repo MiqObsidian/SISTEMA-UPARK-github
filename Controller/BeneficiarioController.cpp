@@ -73,6 +73,14 @@ ResultadoDTO BeneficiarioController::consultar(const string& identificador, Bene
 }
 
 // Vehiculos de un beneficiario
+ResultadoDTO BeneficiarioController::periodoVigente(const string& identificador, bool& vigente) {
+    ResultadoDTO permiso = ctrl::exigirPersonal(sesion);
+    if (!permiso.exito) {
+        return permiso;
+    }
+    return beneficiarios.periodoVigente(identificador, vigente);
+}
+
 ResultadoDTO BeneficiarioController::consultarVehiculos(const string& identificador, vector<VehiculoDTO>& lista) {
     ResultadoDTO permiso = ctrl::exigirPersonal(sesion);
     if (!permiso.exito) {

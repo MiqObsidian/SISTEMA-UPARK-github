@@ -35,8 +35,8 @@ enum class EstadoCajon { Disponible, Ocupado, Reservado, FueraDeServicio };
 struct CajonView {
     int idCajon = 0;
     QString numero;          // "023"
-    QChar seccion = 'A';
-    int fila = 1;            // 1 o 2 dentro de la sección
+    QString seccion = "A";
+    int fila = 1;
     EstadoCajon estado = EstadoCajon::Disponible;
     QString tipo, vehiculo, placa;
 };
@@ -63,9 +63,11 @@ struct FiltrosEstancias {
 
 struct BeneficiarioInfo {
     bool encontrado = false;
-    QString nombre, tipo, identificador;
+    QString nombre, tipo, identificador, zona, cajon;
     QString autorizacion;          // "Autorización vigente" | texto de otro estado
     bool autorizacionVigente = false;
+    bool puedeIngresar = false;
+    QString estadoEntrada;
     QString detalleAutorizacion;   // "Válida durante el periodo escolar 27-1."
     QVector<VehiculoView> vehiculos;
 };

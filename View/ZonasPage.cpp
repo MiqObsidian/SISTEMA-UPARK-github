@@ -44,17 +44,9 @@ ZonasPage::ZonasPage(QWidget* parent) : QWidget(parent) {
     v->addWidget(ui::label("Administración y distribución de los espacios del estacionamiento.", "lblSubtitulo"));
 
     // Selector de zona
-    auto* selector = new QHBoxLayout;
-    selector->setSpacing(16);
+    selectorZonas = new QHBoxLayout;
     grupoZonas = new QButtonGroup(this);
-    for (int i = 0; i < kZonas.size(); ++i) {
-        auto* b = ui::button(kZonas[i] + "\n— cajones", "btnZona");
-        b->setCheckable(true);
-        b->setChecked(i == 0);
-        grupoZonas->addButton(b, i);
-        selector->addWidget(b, 1);
-    }
-    v->addLayout(selector);
+    v->addLayout(selectorZonas);
 
     // Estadísticas
     auto* estadisticas = new QHBoxLayout;
@@ -82,7 +74,7 @@ ZonasPage::ZonasPage(QWidget* parent) : QWidget(parent) {
     lblTotal = stat("P", "Total de cajones", "azul");
     lblDisponibles = stat("D", "Cajones disponibles", "verde");
     lblOcupados = stat("O", "Cajones ocupados", "azul");
-    lblReservados = stat("R", "Cajones reservados", "gris");
+    lblReservados = stat("X", "Cajones deshabilitados", "gris");
     v->addLayout(estadisticas);
 
     // Mapa + panel de detalle
@@ -116,7 +108,7 @@ ZonasPage::ZonasPage(QWidget* parent) : QWidget(parent) {
     auto* leyenda = new QHBoxLayout;
     leyenda->setSpacing(24);
     for (const auto& [texto, color] : {std::pair{"Disponible", "verde"}, {"Ocupado", "azul"},
-                                       {"Seleccionado", "amarillo"}, {"Reservado / fuera de servicio", "gris"}}) {
+                                       {"Seleccionado", "amarillo"}, {"Deshabilitado", "gris"}}) {
         auto* l = ui::label(QString("■ ") + texto, "lblLeyenda");
         l->setProperty("tono", color);
         leyenda->addWidget(l);
@@ -172,11 +164,11 @@ ZonasPage::ZonasPage(QWidget* parent) : QWidget(parent) {
     acciones->setSpacing(10);
     auto* btnAgregar = ui::button("+  Agregar cajón", "btnAgregarCajon", "azul");
     auto* btnDistribucion = ui::button("Editar distribución", "btnEditarDistribucion", "suave");
-    auto* btnGuardar = ui::button("Guardar cambios", "btnGuardarCambios", "acento");
+    auto* btnActualizar = ui::button("Actualizar mapa", "btnActualizarMapa", "acento");
     acciones->addStretch();
     acciones->addWidget(btnAgregar);
     acciones->addWidget(btnDistribucion);
-    acciones->addWidget(btnGuardar);
+    acciones->addWidget(btnActualizar);
     v->addWidget(barraAcciones);
 
     grupoCajones = new QButtonGroup(this);
@@ -188,10 +180,13 @@ ZonasPage::ZonasPage(QWidget* parent) : QWidget(parent) {
         if (seleccionado >= 0) emit editarEstadoRequested(cajones[seleccionado].idCajon);
     });
     connect(btnAgregar, &QPushButton::clicked, this, [this] { emit agregarCajonRequested(zonaSeleccionada()); });
-    connect(btnDistribucion, &QPushButton::clicked, this, [this] { emit editarDistribucionRequested(zonaSeleccionada()); });
-    connect(btnGuardar, &QPushButton::clicked, this, [this] { emit guardarCambiosRequested(zonaSeleccionada()); });
+    connect(btnDistribucion, &QPushButton::clicked, this, [this] {
+        emit editarDistribucionRequested(seleccionado >= 0 ? cajones[seleccionado].idCajon : 0);
+    });
+    connect(btnActualizar, &QPushButton::clicked, this, [this] { emit actualizarMapaRequested(); });
 
-    setCajones(kZonas.first(), {});
+    setZonas(kZonas);
+    setCajones(zonaSeleccionada(), {});
 }
 
 void ZonasPage::setModoLectura(bool soloLectura) {
@@ -199,11 +194,44 @@ void ZonasPage::setModoLectura(bool soloLectura) {
     btnEditarEstado->setVisible(!soloLectura);
 }
 
-QString ZonasPage::zonaSeleccionada() const { return kZonas.value(grupoZonas->checkedId()); }
+QString ZonasPage::zonaSeleccionada() const {
+    auto* boton = grupoZonas->checkedButton();
+    return boton ? boton->property("zona").toString() : QString();
+}
+
+void ZonasPage::setZonas(const QStringList& zonas) {
+    const QString zonaAnterior = zonaSeleccionada();
+    const auto botones = grupoZonas->buttons();
+    for (auto* boton : botones) {
+        grupoZonas->removeButton(boton);
+        selectorZonas->removeWidget(boton);
+        delete boton;
+    }
+
+    for (int i = 0; i < zonas.size(); ++i) {
+        auto* boton = ui::button(zonas[i] + "\n— cajones", "btnZona");
+        boton->setCheckable(true);
+        boton->setProperty("zona", zonas[i]);
+        grupoZonas->addButton(boton, i);
+        selectorZonas->addWidget(boton, 1);
+    }
+
+    if (zonas.isEmpty()) {
+        zonaMostrada.clear();
+        setCajones(QString(), {});
+        return;
+    }
+
+    const int indiceAnterior = zonas.indexOf(zonaAnterior);
+    const int indiceSeleccionado = indiceAnterior >= 0 ? indiceAnterior : 0;
+    if (auto* boton = grupoZonas->button(indiceSeleccionado)) boton->setChecked(true);
+}
 
 void ZonasPage::setCapacidadZona(const QString& zona, int capacidad) {
-    const int i = kZonas.indexOf(zona);
-    if (i >= 0) grupoZonas->button(i)->setText(QString("%1\n%2 cajones").arg(zona).arg(capacidad));
+    for (auto* boton : grupoZonas->buttons()) {
+        if (boton->property("zona").toString() == zona)
+            boton->setText(QString("%1\n%2 cajones").arg(zona).arg(capacidad));
+    }
 }
 
 void ZonasPage::setCajones(const QString& zona, const QVector<CajonView>& nuevos) {
@@ -214,13 +242,13 @@ void ZonasPage::setCajones(const QString& zona, const QVector<CajonView>& nuevos
     for (const auto& c : cajones) {
         disponibles += c.estado == EstadoCajon::Disponible;
         ocupados += c.estado == EstadoCajon::Ocupado;
-        reservados += c.estado == EstadoCajon::Reservado;
+        reservados += c.estado == EstadoCajon::FueraDeServicio;
     }
     lblTotal->setText(QString::number(cajones.size()));
     lblDisponibles->setText(QString::number(disponibles));
     lblOcupados->setText(QString::number(ocupados));
     lblReservados->setText(QString::number(reservados));
-    lblDescripcion->setText(QString("%1 · %2 cajones · Selecciona un cajón para ver su información")
+    lblDescripcion->setText(QString("%1 · %2 cajones · Ubicaciones guardadas por sección y fila")
                                 .arg(zona).arg(cajones.size()));
     setCapacidadZona(zona, cajones.size());
     for (auto* l : {lblNumero, lblZona, lblEstado, lblTipo, lblVehiculo, lblPlaca}) l->setText("—");
@@ -235,7 +263,7 @@ void ZonasPage::dibujarMapa() {
     v->setSpacing(3);
 
     // sección -> fila -> índices
-    QMap<QChar, QMap<int, QVector<int>>> secciones;
+    QMap<QString, QMap<int, QVector<int>>> secciones;
     for (int i = 0; i < cajones.size(); ++i) secciones[cajones[i].seccion][cajones[i].fila].append(i);
 
     if (secciones.isEmpty()) {
@@ -251,7 +279,7 @@ void ZonasPage::dibujarMapa() {
         for (const auto& indices : s.value()) {
             auto* h = new QHBoxLayout;
             h->setSpacing(3);
-            auto* letra = ui::label(primera ? QString(s.key()) : QString(), "lblSeccion");
+            auto* letra = ui::label(primera ? s.key() : QString(), "lblSeccion");
             letra->setFixedWidth(20);
             h->addWidget(letra);
             h->addStretch();

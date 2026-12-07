@@ -6,6 +6,8 @@
 
 #include "../DTO/ResultadoDTO.h"
 #include "../DTO/RegistroDTO.h"
+#include "../DTO/MovimientoDTO.h"
+#include "../DTO/HistorialDTO.h"
 #include "../Repository/BeneficiarioRepository.h"
 #include "../Repository/VehiculoRepository.h"
 #include "../Repository/RegistroRepository.h"
@@ -46,6 +48,15 @@ public:
 
     // Historial de entradas y salidas de un beneficiario
     ResultadoDTO consultarHistorial(const string& identificador, vector<RegistroDTO>& lista);
+    ResultadoDTO consultarHistorialPorFiltros(const string& fecha, const string& zona,
+                                              const string& operador, const string& turno,
+                                              vector<HistorialDTO>& lista);
+    ResultadoDTO consultarOpcionesHistorial(vector<string>& zonas, vector<string>& operadores,
+                                            vector<string>& turnos);
+
+    // Datos operativos para el dashboard
+    ResultadoDTO consultarUltimosMovimientos(vector<MovimientoDTO>& lista);
+    ResultadoDTO consultarConteosDeHoy(int& entradas, int& salidas);
 };
 
 #endif

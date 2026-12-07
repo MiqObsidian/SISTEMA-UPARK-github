@@ -63,6 +63,8 @@ int main(int argc, char* argv[]) {
         e.encontrada = true; e.folio = "0315"; e.estado = "Dentro"; e.placa = "UPI-023-A"; e.vehiculo = "Volkswagen Jetta · Blanco";
         e.beneficiario = "Ana Martínez"; e.identificador = "100241 · Docente"; e.zonaCajon = "Ingeniería · ING-023";
         e.fechaEntrada = "06 dic 2026"; e.horaEntrada = "09:20 h"; e.transcurrido = "1 h 25 min";
+        e.solicitud = "Solicitud de salida"; e.solicitudEstado = "Pendiente";
+        e.solicitudNota = "El beneficiario solicitó retirarse.";
         w->registrarSalida()->mostrarEstancia(e);
         w->incidencias()->setTipos({"Obstrucción de cajón"});
         w->incidencias()->setEstados({"Activa", "En atención", "Resuelta"});
@@ -89,7 +91,7 @@ int main(int argc, char* argv[]) {
             CajonView c;
             c.idCajon = i + 1;
             c.numero = QString("%1").arg(i + 1, 3, 10, QChar('0'));
-            c.seccion = QChar('A' + i / 46);
+            c.seccion = QString(QChar('A' + i / 46));
             c.fila = (i % 46) / 23 + 1;
             c.estado = i % 11 == 5 ? EstadoCajon::Reservado
                      : i % 2 ? EstadoCajon::Ocupado : EstadoCajon::Disponible;

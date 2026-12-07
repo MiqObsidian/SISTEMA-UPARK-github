@@ -31,4 +31,4 @@ set(UPARK_QRC ${CMAKE_CURRENT_SOURCE_DIR}/resources/resources.qrc CACHE INTERNAL
 
 # Vista previa sin base de datos
 qt_add_executable(upark_demo demo/main_demo.cpp ${UPARK_QRC})
-target_link_libraries(upark_demo PRIVATE upark_view)
+target_link_libraries(upark_demo PRIVATE upark_view upark_core)

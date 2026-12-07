@@ -1,7 +1,9 @@
 #pragma once
 #include <QWidget>
+#include <QStringList>
 #include "ViewTypes.h"
 class QButtonGroup;
+class QHBoxLayout;
 class QLabel;
 class QPushButton;
 class QScrollArea;
@@ -11,6 +13,7 @@ class ZonasPage : public QWidget {
     Q_OBJECT
 public:
     explicit ZonasPage(QWidget* parent = nullptr);
+    void setZonas(const QStringList& zonas);
     void setCajones(const QString& zona, const QVector<CajonView>& cajones);
     void setCapacidadZona(const QString& zona, int capacidad);
     QString zonaSeleccionada() const;
@@ -20,8 +23,8 @@ signals:
     void zonaCambiada(const QString& zona);
     void editarEstadoRequested(int idCajon);
     void agregarCajonRequested(const QString& zona);
-    void editarDistribucionRequested(const QString& zona);
-    void guardarCambiosRequested(const QString& zona);
+    void editarDistribucionRequested(int idCajon);
+    void actualizarMapaRequested();
 
 private:
     void dibujarMapa();
@@ -34,6 +37,7 @@ private:
     int seleccionado = -1;
 
     QButtonGroup* grupoZonas;
+    QHBoxLayout* selectorZonas;
     QButtonGroup* grupoCajones;
     QScrollArea* areaMapa;
     QLabel* lblTotal;

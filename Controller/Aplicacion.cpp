@@ -16,11 +16,13 @@ Aplicacion::Aplicacion()
       vehiculoService(repoBeneficiarios, repoVehiculos),
       cajonService(repoCajones),
       incidenciaService(repoIncidencias),
+      dashboardService(repoRegistros, repoCajones, repoIncidencias),
       authController(authService, sesion),
       accesoController(accesoService, sesion),
       beneficiarioController(beneficiarioService, vehiculoService, sesion),
       cajonController(cajonService, sesion),
-      incidenciaController(incidenciaService, sesion) {
+      incidenciaController(incidenciaService, sesion),
+      dashboardController(dashboardService, sesion) {
 }
 
 // Conectar con la base de datos
@@ -50,4 +52,8 @@ CajonController& Aplicacion::cajones() {
 
 IncidenciaController& Aplicacion::incidencias() {
     return incidenciaController;
+}
+
+DashboardController& Aplicacion::dashboard() {
+    return dashboardController;
 }

@@ -163,6 +163,11 @@ void RegistrarSalidaPage::limpiar() {
 }
 
 void RegistrarSalidaPage::mostrarNoEncontrada(const QString& mensaje) {
+    actual = EstanciaDetalle{};
+    panelEstancia->setEnabled(false);
+    panelSolicitud->hide();
+    lblEstado->hide();
+    btnConfirmar->setEnabled(false);
     lblMensajeBusqueda->setText(mensaje);
     lblMensajeBusqueda->setProperty("tipo", "error");
     ui::repolish(lblMensajeBusqueda);
@@ -187,7 +192,8 @@ void RegistrarSalidaPage::mostrarEstancia(const EstanciaDetalle& e) {
     lblSolTitulo->setText(e.solicitud);
     lblSolEstado->setText(e.solicitudEstado);
     lblSolNota->setText(e.solicitudNota);
-    btnConfirmar->setEnabled(e.estado.compare("Dentro", Qt::CaseInsensitive) == 0);
+    btnConfirmar->setEnabled(e.estado.compare("Dentro", Qt::CaseInsensitive) == 0 &&
+                             e.solicitudEstado == "Pendiente");
 }
 
 void RegistrarSalidaPage::mostrarSalidaRegistrada(const ComprobanteMovimiento& c) {

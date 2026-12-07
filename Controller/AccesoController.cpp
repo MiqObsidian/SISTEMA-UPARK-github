@@ -56,3 +56,38 @@ ResultadoDTO AccesoController::consultarHistorial(const string& identificador, v
 
     return servicio.consultarHistorial(identificador, lista);
 }
+
+ResultadoDTO AccesoController::consultarHistorialPorFiltros(
+    const string& fecha, const string& zona, const string& operador, const string& turno,
+    vector<HistorialDTO>& lista) {
+    ResultadoDTO permiso = ctrl::exigirAdmin(sesion);
+    if (!permiso.exito) {
+        return permiso;
+    }
+    return servicio.consultarHistorialPorFiltros(fecha, zona, operador, turno, lista);
+}
+
+ResultadoDTO AccesoController::consultarOpcionesHistorial(
+    vector<string>& zonas, vector<string>& operadores, vector<string>& turnos) {
+    ResultadoDTO permiso = ctrl::exigirAdmin(sesion);
+    if (!permiso.exito) {
+        return permiso;
+    }
+    return servicio.consultarOpcionesHistorial(zonas, operadores, turnos);
+}
+
+ResultadoDTO AccesoController::consultarUltimosMovimientos(vector<MovimientoDTO>& lista) {
+    ResultadoDTO permiso = ctrl::exigirPersonal(sesion);
+    if (!permiso.exito) {
+        return permiso;
+    }
+    return servicio.consultarUltimosMovimientos(lista);
+}
+
+ResultadoDTO AccesoController::consultarConteosDeHoy(int& entradas, int& salidas) {
+    ResultadoDTO permiso = ctrl::exigirPersonal(sesion);
+    if (!permiso.exito) {
+        return permiso;
+    }
+    return servicio.consultarConteosDeHoy(entradas, salidas);
+}

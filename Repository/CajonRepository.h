@@ -15,7 +15,7 @@ private:
     ConexionBD& conexion;
     string ultimoError;
 
-    // Lee las 4 columnas de un cajon desde una Sentencia ya ejecutada
+    // Lee las columnas seleccionadas de un cajón desde una sentencia ejecutada
     // (se define en el .cpp, no hace falta declarar Sentencia aqui).
 
 public:
@@ -34,7 +34,17 @@ public:
     // Listar cajones por estado
     vector<CajonDTO> listarPorEstado(const string& estado);
 
-        // Indica si hay un vehiculo dentro asociado a este cajon (el de su beneficiario)
+    // Listar los nombres de todas las zonas, incluidas las que aún no tienen cajones
+    vector<string> listarZonas();
+
+    // Agregar un cajón al final de la numeración de su zona
+    bool agregarCajon(const string& zona, const string& seccion, int fila,
+                      int idAdmin, int& numero);
+
+    // Cambiar la ubicación lógica de un cajón
+    bool cambiarUbicacion(int idCajon, const string& seccion, int fila);
+
+    // Indica si hay un vehiculo dentro asociado a este cajon (el de su beneficiario)
     bool hayVehiculoDentro(int idCajon, bool& dentro);
 
     // Consultar el último error

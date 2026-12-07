@@ -24,6 +24,9 @@ public:
     // Admin u Operador
     ResultadoDTO consultar(int numCajon, const string& zona, CajonDTO& cajon);
     ResultadoDTO listarPorEstado(const string& estado, vector<CajonDTO>& lista);
+    ResultadoDTO listarZonas(vector<string>& zonas);
+    ResultadoDTO agregar(const string& zona, const string& seccion, int fila);
+    ResultadoDTO cambiarUbicacion(int idCajon, const string& seccion, int fila);
     ResultadoDTO resumen(int& libres, int& ocupados, int& deshabilitados);
 
     // Admin: nuevoEstado = "Libre" o "Deshabilitado"

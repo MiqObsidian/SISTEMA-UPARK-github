@@ -10,6 +10,8 @@ struct CajonDTO {
     string numCajon;
     string estado;
     string zona;
+    string seccion;
+    int fila = 1;
 };
 
 #endif

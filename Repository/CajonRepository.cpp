@@ -14,7 +14,9 @@ static const string SELECT_CAJON =
     "CONVERT(VARCHAR(10), c.Id_Cajon), "
     "CONVERT(VARCHAR(10), c.Num_cajon), "
     "ISNULL(c.Estado, ''), "
-    "ISNULL(z.Nombre_Zona, '') "
+    "ISNULL(z.Nombre_Zona, ''), "
+    "ISNULL(c.Seccion, 'A'), "
+    "c.Fila "
     "FROM Cajones c "
     "LEFT JOIN Zonas z ON c.Zona_Id = z.Id_Zona ";
 
@@ -25,6 +27,8 @@ static CajonDTO leerCajon(Sentencia& consulta) {
     c.numCajon = consulta.leerTexto(2);
     c.estado   = consulta.leerTexto(3);
     c.zona     = consulta.leerTexto(4);
+    c.seccion  = consulta.leerTexto(5);
+    c.fila     = consulta.leerEntero(6);
     return c;
 }
 
@@ -178,6 +182,160 @@ vector<CajonDTO> CajonRepository::listarPorEstado(const string& estado) {
     }
 
     return cajones;
+}
+
+vector<string> CajonRepository::listarZonas() {
+    vector<string> zonas;
+    ultimoError.clear();
+
+    if (!conexion.estaConectado()) {
+        ultimoError = "No existe una conexion activa con la base de datos.";
+        return zonas;
+    }
+
+    Sentencia consulta(conexion);
+    if (!consulta.preparar("SELECT Nombre_Zona FROM Zonas ORDER BY Nombre_Zona")) {
+        ultimoError = consulta.getUltimoError();
+        return zonas;
+    }
+    if (!consulta.ejecutar()) {
+        ultimoError = consulta.getUltimoError();
+        return zonas;
+    }
+
+    while (consulta.siguiente()) {
+        const string zona = consulta.leerTexto(1);
+        if (!zona.empty()) zonas.push_back(zona);
+    }
+    if (!consulta.getUltimoError().empty()) ultimoError = consulta.getUltimoError();
+    return zonas;
+}
+
+bool CajonRepository::agregarCajon(const string& zona, const string& seccion, int fila,
+                                   int idAdmin, int& numero) {
+    ultimoError.clear();
+
+    if (idAdmin <= 0 || zona.empty() || seccion.empty() || fila <= 0) {
+        ultimoError = "Debe indicar zona, sección, fila y administrador válidos.";
+        return false;
+    }
+    if (!conexion.estaConectado()) {
+        ultimoError = "No existe una conexion activa con la base de datos.";
+        return false;
+    }
+
+    Sentencia consulta(conexion);
+    const string sql =
+        "SET NOCOUNT ON; SET XACT_ABORT ON; "
+        "BEGIN TRY "
+        "BEGIN TRANSACTION; "
+        "DECLARE @zonaId INT, @capacidad INT, @coincidencias INT, @actuales INT, @numero INT; "
+        "SELECT @zonaId = MIN(Id_Zona), @capacidad = MIN(Capacidad_Total), "
+        "@coincidencias = COUNT(*) FROM Zonas WITH (UPDLOCK, HOLDLOCK) WHERE Nombre_Zona = ?; "
+        "IF @coincidencias = 0 THROW 50001, 'La zona indicada no existe.', 1; "
+        "IF @coincidencias > 1 THROW 50002, 'El nombre de zona no es único.', 1; "
+        "IF @capacidad IS NULL THROW 50004, 'La zona no tiene capacidad configurada.', 1; "
+        "SELECT @actuales = COUNT(*) "
+        "FROM Cajones WITH (UPDLOCK, HOLDLOCK) WHERE Zona_Id = @zonaId; "
+        "IF @actuales >= @capacidad "
+        "THROW 50003, 'La zona ya alcanzó su capacidad configurada.', 1; "
+        "SELECT @numero = CASE "
+        "WHEN NOT EXISTS (SELECT 1 FROM Cajones WITH (UPDLOCK, HOLDLOCK) "
+        "WHERE Zona_Id = @zonaId AND Num_cajon = 1) THEN 1 "
+        "ELSE COALESCE((SELECT MIN(c1.Num_cajon + 1) "
+        "FROM Cajones c1 WITH (UPDLOCK, HOLDLOCK) "
+        "WHERE c1.Zona_Id = @zonaId AND c1.Num_cajon > 0 "
+        "AND NOT EXISTS (SELECT 1 FROM Cajones c2 WITH (UPDLOCK, HOLDLOCK) "
+        "WHERE c2.Zona_Id = @zonaId AND c2.Num_cajon = c1.Num_cajon + 1)), "
+        "(SELECT ISNULL(MAX(Num_cajon), 0) + 1 FROM Cajones WITH (UPDLOCK, HOLDLOCK) "
+        "WHERE Zona_Id = @zonaId)) END; "
+        "INSERT INTO Cajones (Num_cajon, Estado, Zona_Id, Admin_Id, Seccion, Fila) "
+        "VALUES (@numero, 'Libre', @zonaId, ?, ?, ?); "
+        "COMMIT TRANSACTION; "
+        "SELECT @numero; "
+        "END TRY "
+        "BEGIN CATCH "
+        "IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION; "
+        "THROW; "
+        "END CATCH;";
+
+    if (!consulta.preparar(sql)) {
+        ultimoError = consulta.getUltimoError();
+        return false;
+    }
+    consulta.bindTexto(1, zona);
+    consulta.bindEntero(2, idAdmin);
+    consulta.bindTexto(3, seccion);
+    consulta.bindEntero(4, fila);
+    if (!consulta.ejecutar()) {
+        ultimoError = consulta.getUltimoError();
+        return false;
+    }
+    if (!consulta.siguiente()) {
+        ultimoError = consulta.getUltimoError().empty()
+            ? "No se pudo recuperar el número del cajón agregado."
+            : consulta.getUltimoError();
+        return false;
+    }
+
+    numero = consulta.leerEntero(1);
+    if (numero <= 0) {
+        ultimoError = "La base de datos no devolvió un número válido para el nuevo cajón.";
+        return false;
+    }
+    return true;
+}
+
+bool CajonRepository::cambiarUbicacion(int idCajon, const string& seccion, int fila) {
+    ultimoError.clear();
+    if (idCajon <= 0 || seccion.empty() || fila <= 0) {
+        ultimoError = "Debe indicar un cajón, sección y fila válidos.";
+        return false;
+    }
+    if (!conexion.estaConectado()) {
+        ultimoError = "No existe una conexion activa con la base de datos.";
+        return false;
+    }
+
+    Sentencia consulta(conexion);
+    const string sql =
+        "SET NOCOUNT ON; SET XACT_ABORT ON; "
+        "BEGIN TRY "
+        "BEGIN TRANSACTION; "
+        "DECLARE @idCajon INT = ?, @estado VARCHAR(15); "
+        "SELECT @estado = Estado FROM Cajones WITH (UPDLOCK, HOLDLOCK) WHERE Id_Cajon = @idCajon; "
+        "IF @estado IS NULL THROW 50005, 'No existe un cajón con ese id.', 1; "
+        "IF @estado = 'Ocupado' THROW 50006, 'No se puede cambiar la ubicación de un cajón ocupado.', 1; "
+        "IF EXISTS (SELECT 1 FROM Beneficiario b "
+        "INNER JOIN Registros r ON r.Beneficiario_Id = b.Id_Beneficiario "
+        "WHERE b.Cajon_Id = @idCajon AND r.FechaHora_Salida IS NULL) "
+        "THROW 50007, 'No se puede cambiar la ubicación: hay un vehículo dentro.', 1; "
+        "UPDATE Cajones SET Seccion = ?, Fila = ? WHERE Id_Cajon = @idCajon; "
+        "COMMIT TRANSACTION; "
+        "SELECT 1; "
+        "END TRY "
+        "BEGIN CATCH "
+        "IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION; "
+        "THROW; "
+        "END CATCH;";
+    if (!consulta.preparar(sql)) {
+        ultimoError = consulta.getUltimoError();
+        return false;
+    }
+    consulta.bindEntero(1, idCajon);
+    consulta.bindTexto(2, seccion);
+    consulta.bindEntero(3, fila);
+    if (!consulta.ejecutar()) {
+        ultimoError = consulta.getUltimoError();
+        return false;
+    }
+    if (!consulta.siguiente() || consulta.leerEntero(1) == 0) {
+        ultimoError = consulta.getUltimoError().empty()
+            ? "No existe un cajón con ese id."
+            : consulta.getUltimoError();
+        return false;
+    }
+    return true;
 }
 
 // Verificar si hay un vehiculo dentro que use este cajon

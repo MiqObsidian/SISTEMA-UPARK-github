@@ -48,6 +48,7 @@ public:
 
     // Consultas
     ResultadoDTO consultar(const string& identificador, BeneficiarioDTO& beneficiario);
+    ResultadoDTO periodoVigente(const string& identificador, bool& vigente);
     ResultadoDTO listar(vector<BeneficiarioDTO>& lista);
 };
 

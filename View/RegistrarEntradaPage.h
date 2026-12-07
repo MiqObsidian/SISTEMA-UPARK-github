@@ -48,4 +48,5 @@ private:
     QPushButton* btnConfirmar;
     QLabel *lblPaso;
     BeneficiarioInfo actual;
+    bool entradaDisponible = false;
 };

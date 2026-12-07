@@ -16,19 +16,21 @@
 #include "../Service/VehiculoService.h"
 #include "../Service/CajonService.h"
 #include "../Service/IncidenciaService.h"
+#include "../Service/DashboardService.h"
 #include "Sesion.h"
 #include "AuthController.h"
 #include "AccesoController.h"
 #include "BeneficiarioController.h"
 #include "CajonController.h"
 #include "IncidenciaController.h"
+#include "DashboardController.h"
 
 using std::string;
 
 /*
 Punto de entrada del backend. La View crea un objeto Aplicacion, llama a
 iniciar() y usa los controllers a traves de auth(), acceso(), beneficiarios(),
-cajones() e incidencias().
+cajones(), incidencias() y dashboard().
 
 El orden de los atributos importa: C++ los construye en el orden en que estan
 declarados, y cada uno depende de los anteriores.
@@ -53,6 +55,7 @@ private:
     VehiculoService vehiculoService;
     CajonService cajonService;
     IncidenciaService incidenciaService;
+    DashboardService dashboardService;
 
     // Controllers
     AuthController authController;
@@ -60,6 +63,7 @@ private:
     BeneficiarioController beneficiarioController;
     CajonController cajonController;
     IncidenciaController incidenciaController;
+    DashboardController dashboardController;
 
 public:
     // Constructor
@@ -79,6 +83,7 @@ public:
     BeneficiarioController& beneficiarios();
     CajonController& cajones();
     IncidenciaController& incidencias();
+    DashboardController& dashboard();
 };
 
 #endif

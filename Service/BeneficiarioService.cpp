@@ -269,6 +269,30 @@ ResultadoDTO BeneficiarioService::consultar(const string& identificador, Benefic
     return resultado(true, "Beneficiario encontrado.");
 }
 
+ResultadoDTO BeneficiarioService::periodoVigente(const string& identificador, bool& vigente) {
+    string ident = recortar(identificador);
+    if (ident.empty()) {
+        return resultado(false, "Debe indicar la boleta o numero de empleado.");
+    }
+
+    BeneficiarioDTO beneficiario;
+    if (!beneficiarios.buscarPorIdentificador(ident, beneficiario)) {
+        return resultado(false, limpiarError(beneficiarios.getUltimoError()));
+    }
+
+    int idBeneficiario = 0;
+    try {
+        idBeneficiario = stoi(beneficiario.idBeneficiario);
+    } catch (const exception&) {
+        return resultado(false, "El id del beneficiario no es valido.");
+    }
+
+    if (!beneficiarios.periodoVigente(idBeneficiario, vigente)) {
+        return resultado(false, limpiarError(beneficiarios.getUltimoError()));
+    }
+    return resultado(true, vigente ? "Autorizacion vigente." : "El periodo de autorizacion no esta vigente.");
+}
+
 // Listar todos los beneficiarios
 ResultadoDTO BeneficiarioService::listar(vector<BeneficiarioDTO>& lista) {
 

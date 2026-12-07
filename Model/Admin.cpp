@@ -47,7 +47,7 @@ void Admin::asignarCajon() {
     cout << "Asignacion de cajon pendiente." << endl;
 }
 
-void Admin::asignarAreaEstacionamiento() {
+void Admin::asignarAreaEstacionamiento() {  
     cout << "Asignacion de area de estacionamiento pendiente." << endl;
 }
 

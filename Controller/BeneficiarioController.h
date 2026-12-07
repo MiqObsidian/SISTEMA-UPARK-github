@@ -36,6 +36,7 @@ public:
 
     // Admin u Operador
     ResultadoDTO consultar(const string& identificador, BeneficiarioDTO& beneficiario);
+    ResultadoDTO periodoVigente(const string& identificador, bool& vigente);
     ResultadoDTO consultarVehiculos(const string& identificador, vector<VehiculoDTO>& lista);
     ResultadoDTO registrarVehiculo(const string& identificador, const VehiculoDTO& datos);
     ResultadoDTO actualizarVehiculo(const string& identificador, const VehiculoDTO& datos);

@@ -11,6 +11,9 @@
 #include "LoginWindow.h"
 #include "OperadorWindow.h"
 #include "Controller/Aplicacion.h"
+#include "Presenter/DashboardPresenter.h"
+#include "Presenter/HistorialPresenter.h"
+#include "Presenter/MapaPresenter.h"
 
 // ---------------------------------------------------------------------------
 // Conexión con el backend (AuthController / Aplicacion / Sesion).
@@ -141,8 +144,18 @@ int main(int argc, char* argv[]) {
             else login.mostrarAviso(r.aviso);
             return;
         }
-        if (r.rol == "Administrador") principal.reset(new AdminWindow);
-        else principal.reset(new OperadorWindow);
+        if (r.rol == "Administrador") {
+            auto* ventana = new AdminWindow;
+            conectarDashboard(backend, ventana->dashboard());
+            conectarHistorial(backend, ventana->historial());
+            conectarMapa(backend, ventana, ventana->zonas(), true);
+            principal.reset(ventana);
+        } else {
+            auto* ventana = new OperadorWindow;
+            conectarDashboard(backend, ventana->dashboard());
+            conectarMapa(backend, ventana, ventana->mapa(), false);
+            principal.reset(ventana);
+        }
         principal->setNombreUsuario(r.nombre);
         QObject::connect(principal.get(), &BaseWindow::cerrarSesionRequested, &app,
                          [&] { volverAlLogin(false); }, Qt::QueuedConnection);

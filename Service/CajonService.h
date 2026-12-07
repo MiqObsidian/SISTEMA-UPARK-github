@@ -25,6 +25,15 @@ public:
     // Listar cajones por estado: Libre, Ocupado o Deshabilitado
     ResultadoDTO listarPorEstado(const string& estado, vector<CajonDTO>& lista);
 
+    // Listar zonas disponibles en la base de datos
+    ResultadoDTO listarZonas(vector<string>& zonas);
+
+    // Agregar un cajón con numeración automática dentro de una zona
+    ResultadoDTO agregar(const string& zona, const string& seccion, int fila, int idAdmin);
+
+    // Cambiar la sección y fila persistidas de un cajón
+    ResultadoDTO cambiarUbicacion(int idCajon, const string& seccion, int fila);
+
     // El admin deshabilita o habilita un cajon (nuevoEstado: Deshabilitado o Libre)
     ResultadoDTO cambiarEstado(int numCajon, const string& zona, const string& nuevoEstado);
 

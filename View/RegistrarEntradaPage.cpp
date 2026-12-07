@@ -7,6 +7,7 @@
 #include <QGridLayout>
 #include <QLineEdit>
 #include <QRadioButton>
+#include <QSignalBlocker>
 
 QFrame* RegistrarEntradaPage::tarjeta(const QString& titulo, QVBoxLayout*& contenido) {
     auto* f = new QFrame;
@@ -179,9 +180,11 @@ void RegistrarEntradaPage::setCajonesDisponibles(const QStringList& cajones) {
 }
 
 void RegistrarEntradaPage::setDisponibilidad(bool disponible, const QString& texto) {
+    entradaDisponible = disponible;
     lblDisponible->setText(texto);
     lblSinEstancia->setText("✓ Sin otra estancia activa");
     lblSinEstancia->setVisible(disponible);
+    actualizarResumen();
 }
 
 void RegistrarEntradaPage::mostrarNoEncontrado(const QString& mensaje) {
@@ -203,6 +206,20 @@ void RegistrarEntradaPage::mostrarBeneficiario(const BeneficiarioInfo& info) {
     lblEstadoConsulta->setText("Beneficiario encontrado. Verifica los datos antes de continuar.");
     lblEstadoConsulta->setProperty("tipo", "ok");
     ui::repolish(lblEstadoConsulta);
+
+    {
+        const QSignalBlocker zona(cmbZona);
+        const QSignalBlocker cajon(cmbCajon);
+        cmbZona->clear();
+        cmbCajon->clear();
+        if (!info.zona.isEmpty()) cmbZona->addItem(info.zona);
+        if (!info.cajon.isEmpty()) cmbCajon->addItem(info.cajon);
+    }
+    cmbZona->setEnabled(false);
+    cmbCajon->setEnabled(false);
+    entradaDisponible = info.puedeIngresar && !info.cajon.isEmpty();
+    lblDisponible->setText(info.estadoEntrada.isEmpty() ? "Cajón asignado" : info.estadoEntrada);
+    lblSinEstancia->setVisible(entradaDisponible);
 
     for (auto* b : grupoVehiculos->buttons()) { grupoVehiculos->removeButton(b); }
     while (auto* it = listaVehiculos->takeAt(0)) {
@@ -227,7 +244,7 @@ void RegistrarEntradaPage::actualizarResumen() {
     const bool v1 = actual.encontrado;
     const bool v2 = v1 && actual.autorizacionVigente;
     const bool v3 = vehiculo != nullptr;
-    const bool v4 = !cmbCajon->currentText().isEmpty();
+    const bool v4 = entradaDisponible && !cmbCajon->currentText().isEmpty();
     lblResBenef->setText(v1 ? actual.nombre + " · " + actual.identificador : "—");
     lblResVehiculo->setText(v3 ? vehiculo->text().replace('\n', " · ") : "—");
     lblResUbicacion->setText(v4 ? cmbZona->currentText() + " · " + cmbCajon->currentText() : "—");
@@ -241,6 +258,15 @@ void RegistrarEntradaPage::actualizarResumen() {
 
 void RegistrarEntradaPage::limpiar() {
     actual = BeneficiarioInfo{};
+    entradaDisponible = false;
+    cmbZona->setEnabled(true);
+    cmbCajon->setEnabled(true);
+    {
+        const QSignalBlocker zona(cmbZona);
+        const QSignalBlocker cajon(cmbCajon);
+        cmbZona->clear();
+        cmbCajon->clear();
+    }
     txtIdentificador->clear();
     for (auto* l : {lblNombre, lblTipo, lblIdentificador, lblResBenef, lblResVehiculo, lblResUbicacion}) l->setText("—");
     lblAutorizacion->setText("—");

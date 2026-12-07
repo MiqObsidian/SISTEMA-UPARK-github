@@ -1,5 +1,6 @@
 #include "AdminWindow.h"
 #include "AltasBajasPage.h"
+#include "BackendUi.h"
 #include "DashboardPage.h"
 #include "HistorialPage.h"
 #include "UiUtils.h"
@@ -23,4 +24,13 @@ AdminWindow::AdminWindow(QWidget* parent)
         if (k == "mapa") mostrarPagina(idxMapa);
         else if (k == "dentro") mostrarPagina(idxHistorial);
     });
+}
+
+void AdminWindow::conectarBackend(Aplicacion& backend) {
+    connect(this, &BaseWindow::paginaCambiada, this, [this, &backend](int indice) {
+        if (indice == idxDashboard) {
+            ui_backend::actualizarDashboard(backend, paginaDashboard, this);
+        }
+    });
+    ui_backend::actualizarDashboard(backend, paginaDashboard, this);
 }

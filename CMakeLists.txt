@@ -23,6 +23,8 @@ add_library(upark_core STATIC
     Controller/Sesion.cpp Controller/AuthController.cpp Controller/AccesoController.cpp
     Controller/BeneficiarioController.cpp Controller/CajonController.cpp
     Controller/IncidenciaController.cpp Controller/Aplicacion.cpp
+    Service/DashboardService.cpp
+    Controller/DashboardController.cpp
 )
 target_include_directories(upark_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 target_compile_definitions(upark_core PUBLIC NOMINMAX)
@@ -31,5 +33,6 @@ target_link_libraries(upark_core PUBLIC odbc32 bcrypt)
 # Interfaz gráfica (carpeta View/ con su propio CMakeLists.txt)
 add_subdirectory(View)
 
-qt_add_executable(SistemaUPark main.cpp ${UPARK_QRC})
+qt_add_executable(SistemaUPark main.cpp Presenter/DashboardPresenter.cpp Presenter/HistorialPresenter.cpp
+    Presenter/MapaPresenter.cpp ${UPARK_QRC})
 target_link_libraries(SistemaUPark PRIVATE upark_view upark_core Qt6::Widgets)

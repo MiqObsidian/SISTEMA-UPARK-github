@@ -37,9 +37,13 @@ Num_cajon int,
 Estado varchar(15), -- 'Libre', 'Ocupado', 'Deshabilitado'
 Zona_Id int,
 Admin_Id int,
+Seccion varchar(10) NOT NULL CONSTRAINT DF_Cajones_Seccion DEFAULT 'A',
+Fila int NOT NULL CONSTRAINT DF_Cajones_Fila DEFAULT 1,
 
 foreign key (Zona_Id) references Zonas(Id_Zona),
-foreign key (Admin_Id) references Administradores(Id_Admin)
+foreign key (Admin_Id) references Administradores(Id_Admin),
+CONSTRAINT CK_Cajones_Fila CHECK (Fila > 0),
+CONSTRAINT CK_Cajones_Seccion CHECK (LEN(LTRIM(RTRIM(Seccion))) BETWEEN 1 AND 10)
 );
 
 CREATE TABLE Beneficiario(

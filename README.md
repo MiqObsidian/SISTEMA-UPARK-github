@@ -96,21 +96,23 @@ SISTEMA-UPARK-github/
 
 ## Estado del proyecto
 
-El repositorio contiene la estructura inicial del sistema, pero la implementación aún no está disponible.
+El proyecto cuenta con una interfaz Qt, un backend C++ organizado en controllers, services y repositories, y persistencia en SQL Server mediante ODBC. El login conecta con el backend; el dashboard, el historial del administrador, el mapa y las operaciones del operador para registrar entradas, consultar vehículos dentro y confirmar salidas consumen sus controllers.
+
+El dashboard obtiene los movimientos de entrada y salida desde `Registros`. El historial del administrador consulta las estancias por fecha, zona, operador y turno. El mapa consulta cajones y zonas en SQL Server; el administrador puede agregar cajones y guardar su sección/fila o cambiar su estado, respetando las validaciones del backend.
 
 ## Uso
 
-Después de completar la implementación, la aplicación podrá compilarse con un compilador de C++, por ejemplo:
+La aplicación necesita SQL Server, el controlador ODBC 18 y la variable de entorno `UPARK_CONN_STR`. Ejemplo para una instancia local con autenticación de Windows en PowerShell:
 
-```bash
-g++ main.cpp -o UPARK
+```powershell
+$env:UPARK_CONN_STR = 'Driver={ODBC Driver 18 for SQL Server};Server=localhost;Database=Proyecto_UPark;Trusted_Connection=yes;TrustServerCertificate=yes;'
 ```
 
-En Windows puede ejecutarse el archivo generado:
+Después, compila y ejecuta el target `SistemaUPark` desde CMake. La variable definida con `$env:` solo permanece en esa terminal; la configuración y los requisitos detallados están comentados en `Database/ConexionBD.cpp`.
 
-```bash
-UPARK.exe
-```
+Si la base ya existía antes de guardar la distribución, ejecuta una sola vez `Database/Scripts/Migracion_Distribucion_Cajones.sql` en la base `Proyecto_UPark`. La migración agrega `Seccion` y `Fila` a `Cajones` y asigna una ubicación inicial a los registros existentes; no se ejecuta automáticamente desde la aplicación.
+
+Las pantallas de altas/bajas, avisos y las operaciones del beneficiario todavía tienen operaciones pendientes de conectar con sus controllers.
 
 ## Posibles mejoras
 

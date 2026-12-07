@@ -26,6 +26,24 @@ ResultadoDTO CajonController::listarPorEstado(const string& estado, vector<Cajon
     return servicio.listarPorEstado(estado, lista);
 }
 
+ResultadoDTO CajonController::listarZonas(vector<string>& zonas) {
+    ResultadoDTO permiso = ctrl::exigirPersonal(sesion);
+    if (!permiso.exito) return permiso;
+    return servicio.listarZonas(zonas);
+}
+
+ResultadoDTO CajonController::agregar(const string& zona, const string& seccion, int fila) {
+    ResultadoDTO permiso = ctrl::exigirAdmin(sesion);
+    if (!permiso.exito) return permiso;
+    return servicio.agregar(zona, seccion, fila, sesion.getIdCuenta());
+}
+
+ResultadoDTO CajonController::cambiarUbicacion(int idCajon, const string& seccion, int fila) {
+    ResultadoDTO permiso = ctrl::exigirAdmin(sesion);
+    if (!permiso.exito) return permiso;
+    return servicio.cambiarUbicacion(idCajon, seccion, fila);
+}
+
 // Resumen por estado
 ResultadoDTO CajonController::resumen(int& libres, int& ocupados, int& deshabilitados) {
     ResultadoDTO permiso = ctrl::exigirPersonal(sesion);

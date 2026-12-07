@@ -19,6 +19,8 @@ struct RegistroDTO {
     string fechaHoraSalida;    // vacio si el vehiculo sigue dentro
     string solicitudSalida;    // "0" o "1"
     string tiempoMinutos;      // hasta la salida, o hasta ahora si sigue dentro
+    string zona;
+    string identificadorBeneficiario;
 };
 
 #endif

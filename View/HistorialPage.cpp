@@ -44,7 +44,7 @@ HistorialPage::HistorialPage(QWidget* parent) : QWidget(parent) {
 
     tblAccesos = new QTableWidget;
     tblAccesos->setObjectName("tblAccesos");
-    ui::configurarTabla(tblAccesos, {"Beneficiario", "Número de trabajador", "Placas",
+    ui::configurarTabla(tblAccesos, {"Beneficiario", "Boleta / empleado", "Placas",
                                      "Hora de entrada", "Hora de salida", "Fecha"});
     v->addWidget(tblAccesos, 1);
     lblVacio = ui::label("No hay movimientos para los filtros seleccionados.", "lblVacio");
