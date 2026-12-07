@@ -45,13 +45,13 @@ ResultadoDTO AuthService::iniciarSesion(const string& usuario, const string& con
         // Usuario inexistente: mismo mensaje que contrasena incorrecta,
         // para no revelar que usuarios existen.
         if (cuentas.getUltimoError().rfind("No existe una cuenta", 0) == 0) {
-            return resultado(false, MENSAJE_CREDENCIALES);
+            return resultado(false, MENSAJE_CREDENCIALES, "CREDENCIALES");
         }
         return resultado(false, limpiarError(cuentas.getUltimoError()));
     }
 
     if (!PasswordHasher::verificar(contrasena, encontrada.contrasenaHash)) {
-        return resultado(false, MENSAJE_CREDENCIALES);
+        return resultado(false, MENSAJE_CREDENCIALES, "CREDENCIALES");
     }
 
     // El estado se revisa despues de la contrasena: no se revela el estado
