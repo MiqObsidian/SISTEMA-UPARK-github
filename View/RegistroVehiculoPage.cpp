@@ -7,6 +7,7 @@
 #include <QLineEdit>
 #include <QRegularExpression>
 #include <QRegularExpressionValidator>
+#include <QGraphicsDropShadowEffect>
 
 RegistroVehiculoPage::RegistroVehiculoPage(QWidget* parent) : QWidget(parent) {
     auto* raiz = new QVBoxLayout(this);
@@ -22,6 +23,11 @@ RegistroVehiculoPage::RegistroVehiculoPage(QWidget* parent) : QWidget(parent) {
     cabecera->setContentsMargins(22, 0, 0, 0);
     cabecera->setSpacing(60);
     auto* titulo = ui::label("Registro de Vehículo", "lblTituloRegistro");
+    auto* contorno = new QGraphicsDropShadowEffect(titulo);
+    contorno->setBlurRadius(10);          // más grande = más difuso
+    contorno->setOffset(0, 0);           // sin desplazamiento: rodea las letras
+    contorno->setColor(QColor("#091955"));   // azul oscuro de UPARK (el que ya está)
+    titulo->setGraphicsEffect(contorno);
     auto* sombra = new QGraphicsDropShadowEffect(titulo);   // legibilidad sobre la foto
     sombra->setBlurRadius(8);
     sombra->setOffset(0, 1);

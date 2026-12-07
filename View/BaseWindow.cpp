@@ -11,6 +11,8 @@
 #include <QScrollArea>
 #include <QStackedWidget>
 #include <QStatusBar>
+#include <QPainter>
+#include <QPixmap>
 
 namespace { constexpr int kAnchoMenu = 190; }
 
@@ -112,7 +114,27 @@ int BaseWindow::agregarPagina(const QString& titulo, const QString& icono, QWidg
 
     auto* btn = ui::button(titulo, "btnNav");
     btn->setCheckable(true);
-    btn->setIcon(QIcon(":/img/" + icono + ".png"));
+        // Ícono normal + ícono blanco cuando la opción está seleccionada (botón checked).
+    QIcon iconoNav;
+    const QString rutaNormal = ":/img/" + icono + ".png";
+    iconoNav.addFile(rutaNormal, QSize(), QIcon::Normal, QIcon::Off);
+    // Usa tu ícono blanco si existe (<nombre>_blanco.png); si no, tiñe el normal de blanco.
+    const QString rutaBlanco = ":/img/" + icono + "_blanco.png";
+    QPixmap blanco(rutaBlanco);
+    if (blanco.isNull()) {
+        blanco = QPixmap(rutaNormal);
+        if (!blanco.isNull()) {
+            QPainter p(&blanco);
+            p.setCompositionMode(QPainter::CompositionMode_SourceIn);
+            p.fillRect(blanco.rect(), Qt::white);
+        }
+    }
+    if (!blanco.isNull()) {
+        iconoNav.addPixmap(blanco, QIcon::Normal, QIcon::On);
+        iconoNav.addPixmap(blanco, QIcon::Active, QIcon::On);
+    }
+    
+    btn->setIcon(iconoNav);
     btn->setIconSize({22, 22});
     btn->setToolTip(titulo);
     btn->setProperty("titulo", titulo);

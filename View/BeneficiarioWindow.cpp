@@ -8,7 +8,7 @@ BeneficiarioWindow::BeneficiarioWindow(QWidget* parent)
     setWindowTitle("UPARK - Beneficiario");
     const int iRegistro = agregarPagina("Registro", "registro", paginaRegistro);
     agregarPagina("Expediente", "expediente", paginaVehiculos);
-    auto* avisos = ui::label("Sin avisos.", "lblVacio");   // pantalla aún sin diseño en Figma
+    auto* avisos = ui::label("Por el momento no hay convocatoria vigente", "lblVacio");
     avisos->setAlignment(Qt::AlignCenter);
     agregarPagina("Avisos", "avisos_incidencias", avisos);
     connect(paginaVehiculos, &VehiculosPage::agregarRequested, this,

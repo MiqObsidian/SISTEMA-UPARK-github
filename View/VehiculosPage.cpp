@@ -3,6 +3,8 @@
 
 #include <QHBoxLayout>
 #include <QMessageBox>
+#include <QLabel>
+#include <QPixmap>
 #include "BaseWindow.h"
 
 VehiculosPage::VehiculosPage(QWidget* parent) : QWidget(parent) {
@@ -56,6 +58,15 @@ QWidget* VehiculosPage::crearTarjeta(int numero, const VehiculoView& v) {
     auto* media = new QFrame;
     media->setObjectName("mediaVehiculo");
     media->setFixedHeight(244);
+    auto* capaImagen = new QVBoxLayout(media);
+    capaImagen->setContentsMargins(12, 12, 12, 12);
+    auto* imagen = new QLabel;
+    imagen->setAlignment(Qt::AlignCenter);
+    imagen->setMinimumSize(1, 1);   // evita que la imagen ensanche la tarjeta
+    const QPixmap foto(QString(":/img/carro%1.png").arg(numero));
+    if (!foto.isNull())
+        imagen->setPixmap(foto.scaled(260, 220, Qt::KeepAspectRatio, Qt::SmoothTransformation));
+    capaImagen->addWidget(imagen);
     col->addWidget(media);
 
     auto* texto = new QVBoxLayout;
@@ -80,8 +91,8 @@ QWidget* VehiculosPage::crearTarjeta(int numero, const VehiculoView& v) {
     acciones->setSpacing(8);
     auto* btnEditar = ui::button("Editar", "btnEditarVehiculo", "editar");
     auto* btnEliminar = ui::button("Eliminar", "btnEliminarVehiculo", "eliminar");
-    btnEditar->setIcon(QIcon(":/img/icon_editar.png"));
-    btnEliminar->setIcon(QIcon(":/img/icon_eliminar.png"));
+    btnEditar->setIcon(QIcon(":/img/editar.png"));
+    btnEliminar->setIcon(QIcon(":/img/eliminar.png"));
     btnEditar->setEnabled(!vacio);
     btnEliminar->setEnabled(!vacio);
     acciones->addStretch();

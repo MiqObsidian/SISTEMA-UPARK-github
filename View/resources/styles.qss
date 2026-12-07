@@ -12,7 +12,7 @@ QPushButton#btnCerrarSesion:hover { background: #F5DF55; }
 QPushButton#btnCerrarSesion:pressed { background: #E8D043; }
 #panelLateral { background: transparent; }
 QPushButton#btnMenu { background: transparent; border: none; padding: 6px 16px; font-size: 18px; }
-QPushButton#btnNav { background: transparent; border: none; border-radius: 22px; min-height: 44px; padding: 0 14px; text-align: left; font-size: 14px; font-weight: 500; color: #091955; }
+QPushButton#btnNav { background: transparent; border: none; border-radius: 22px; min-height: 44px; padding: 0 14px; text-align: left; font-size: 14px; font-weight: 600; color: #49454F; }
 QPushButton#btnNav:hover { background: #B4C0E3; }
 QPushButton#btnNav:checked { background: #768DDF; color: #FFFFFF; }
 
