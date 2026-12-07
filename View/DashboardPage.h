@@ -17,6 +17,6 @@ signals:
 
 private:
     QLabel *lblDentro, *lblEntradas, *lblSalidas, *lblDisponibles;
-    QLabel *lblOcupados, *lblSolicitudes, *lblIncidencias, *lblActualizacion, *lblVacio;
+    QLabel *lblOcupados, *lblIncidencias, *lblActualizacion, *lblVacio;
     QTableWidget* tblMovimientos;
 };

@@ -14,7 +14,7 @@ OperadorWindow::OperadorWindow(QWidget* parent)
     paginaMapa->setModoLectura(true);   // el operador consulta el mapa; la distribución es del administrador
     idxDashboard = agregarPagina("Dashboard", "dashboard", paginaDashboard);
     idxEntrada = agregarPagina("Registrar entrada", "registrar_entrada", paginaEntrada);
-    idxDentro = agregarPagina("Vehículos dentro", "vehiculos", paginaDentro);
+    idxDentro = agregarPagina("Vehículos dentro", "vehiculo", paginaDentro);
     idxSalida = agregarPagina("Registrar salida", "registrar_salida", paginaSalida);
     idxMapa = agregarPagina("Mapa de\nestacionamiento", "mapa", paginaMapa);
     agregarPagina("Incidencias", "avisos_incidencias", paginaIncidencias);

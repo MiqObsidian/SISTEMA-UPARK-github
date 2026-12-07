@@ -14,7 +14,7 @@ AdminWindow::AdminWindow(QWidget* parent)
     agregarPagina("Altas/Bajas", "altas_bajas", paginaAltasBajas);
     // En Figma el menú dice "Mapa de estacionamiento"; es la pantalla "Gestión de zonas".
     idxMapa = agregarPagina("Mapa de\nestacionamiento", "mapa", paginaZonas);
-    auto* avisos = ui::label("Sin avisos.", "lblVacio");
+    auto* avisos = ui::label("Por el momento no hay convocatoria vigente", "lblVacio");
     avisos->setAlignment(Qt::AlignCenter);
     agregarPagina("Avisos", "avisos_incidencias", avisos);
 

@@ -51,7 +51,6 @@ DashboardPage::DashboardPage(QWidget* parent) : QWidget(parent) {
     auto* f2 = new QHBoxLayout;
     f2->setSpacing(12);
     lblOcupados = tarjetaChica(f2, "Cajones ocupados");
-    lblSolicitudes = tarjetaChica(f2, "Solicitudes pendientes");
     lblIncidencias = tarjetaChica(f2, "Incidencias activas");
     v->addLayout(f2);
 
@@ -87,7 +86,6 @@ void DashboardPage::setResumen(const DashboardResumen& r) {
     lblSalidas->setText(QString::number(r.salidasHoy));
     lblDisponibles->setText(QString::number(r.cajonesDisponibles));
     lblOcupados->setText(QString::number(r.cajonesOcupados));
-    lblSolicitudes->setText(QString::number(r.solicitudesPendientes));
     lblIncidencias->setText(QString::number(r.incidenciasActivas));
     lblActualizacion->setText(QString("Datos de operación · %1 · Última actualización %2")
                                   .arg(ui::fechaCorta(QDate::currentDate()), r.actualizacion));
