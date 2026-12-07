@@ -173,3 +173,26 @@ update Beneficiario set Periodo_Inicio = '2026-08-01', Periodo_Fin = '2027-07-31
 
 
 insert into Cajones (Num_cajon, Estado, Zona_Id, Admin_Id) values (3, 'Libre', 1, 1);
+
+insert into Cajones (Num_cajon, Estado, Zona_Id, Admin_Id) values (4, 'Libre', 1, 1);
+insert into Cajones (Num_cajon, Estado, Zona_Id, Admin_Id) values (5, 'Deshabilitado', 1, 1);
+
+use Proyecto_UPark;
+
+-- 1. Verificar: no debe haber beneficiarios sin fechas (el resultado debe estar vacio)
+select Id_Beneficiario, Periodo, Periodo_Inicio, Periodo_Fin
+from Beneficiario
+where Periodo_Inicio is null or Periodo_Fin is null;
+
+update Beneficiario
+set Periodo_Inicio = '2026-08-01', Periodo_Fin = '2027-07-31'
+where Periodo_Inicio is null or Periodo_Fin is null;
+
+-- 2. Cambiar a NOT NULL
+alter table Beneficiario alter column Periodo_Inicio date not null;
+alter table Beneficiario alter column Periodo_Fin date not null;
+
+-- 3. Verificar: las dos columnas deben decir NO
+select COLUMN_NAME, IS_NULLABLE
+from INFORMATION_SCHEMA.COLUMNS
+where TABLE_NAME = 'Beneficiario' and COLUMN_NAME in ('Periodo_Inicio', 'Periodo_Fin');
