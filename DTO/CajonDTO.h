@@ -12,6 +12,10 @@ struct CajonDTO {
     string zona;
     string seccion;
     int fila = 1;
+    string tipoVehiculo;
+    string fabricanteVehiculo;
+    string modeloVehiculo;
+    string placaVehiculo;
 };
 
 #endif

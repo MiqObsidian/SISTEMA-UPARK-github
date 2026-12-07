@@ -7,6 +7,7 @@
 #include "Sesion.h"
 #include "../DTO/ResultadoDTO.h"
 #include "../DTO/CajonDTO.h"
+#include "../DTO/ZonaDTO.h"
 #include "../Service/CajonService.h"
 
 using std::string;
@@ -24,7 +25,8 @@ public:
     // Admin u Operador
     ResultadoDTO consultar(int numCajon, const string& zona, CajonDTO& cajon);
     ResultadoDTO listarPorEstado(const string& estado, vector<CajonDTO>& lista);
-    ResultadoDTO listarZonas(vector<string>& zonas);
+    ResultadoDTO listarTodos(vector<CajonDTO>& lista);
+    ResultadoDTO listarZonas(vector<ZonaDTO>& zonas);
     ResultadoDTO agregar(const string& zona, const string& seccion, int fila);
     ResultadoDTO cambiarUbicacion(int idCajon, const string& seccion, int fila);
     ResultadoDTO resumen(int& libres, int& ocupados, int& deshabilitados);

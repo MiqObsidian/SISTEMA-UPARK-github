@@ -26,7 +26,13 @@ ResultadoDTO CajonController::listarPorEstado(const string& estado, vector<Cajon
     return servicio.listarPorEstado(estado, lista);
 }
 
-ResultadoDTO CajonController::listarZonas(vector<string>& zonas) {
+ResultadoDTO CajonController::listarTodos(vector<CajonDTO>& lista) {
+    ResultadoDTO permiso = ctrl::exigirPersonal(sesion);
+    if (!permiso.exito) return permiso;
+    return servicio.listarTodos(lista);
+}
+
+ResultadoDTO CajonController::listarZonas(vector<ZonaDTO>& zonas) {
     ResultadoDTO permiso = ctrl::exigirPersonal(sesion);
     if (!permiso.exito) return permiso;
     return servicio.listarZonas(zonas);

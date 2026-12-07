@@ -67,9 +67,10 @@ int main(int argc, char* argv[]) {
         e.solicitudNota = "El beneficiario solicitó retirarse.";
         w->registrarSalida()->mostrarEstancia(e);
         w->incidencias()->setTipos({"Obstrucción de cajón"});
-        w->incidencias()->setEstados({"Activa", "En atención", "Resuelta"});
-        w->incidencias()->setResumen(3, 1, 2);
-        w->incidencias()->setIncidencias({{"Obstrucción de acceso", "Paso bloqueado en acceso norte.", "Ana Martínez", "UPI-023-A", "06 dic · 10:40 h", "Activa"},
+        w->incidencias()->setEstados({"Abierta", "Resuelta"});
+        w->incidencias()->setEstancias({{"0315", "UPI-023-A", "Ana Martínez"}});
+        w->incidencias()->setResumen(3, 2);
+        w->incidencias()->setIncidencias({{"Obstrucción de acceso", "Paso bloqueado en acceso norte.", "Ana Martínez", "UPI-023-A", "06/12/2026", "Abierta"},
                                           {"Falla de lector", "Lector de acceso restablecido.", "", "", "06 dic · 08:55 h", "Resuelta"}}, 6);
         const int pag = app.arguments().value(app.arguments().indexOf("operador") + 1).toInt();
         if (pag > 0) w->mostrarPagina(pag);

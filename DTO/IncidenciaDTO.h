@@ -13,6 +13,8 @@ struct IncidenciaDTO {
     string fechaCreacion;   // "AAAA-MM-DD"
     string idRegistro;
     string idOperador;
+    string nombreBeneficiario;
+    string placaVehiculo;
 };
 
 #endif

@@ -61,13 +61,20 @@ void AltasBajasPage::setBeneficiarios(const QVector<BeneficiarioFila>& filas) {
             tblBeneficiarios->setItem(f, c, new QTableWidgetItem(celdas[c]));
         tblBeneficiarios->item(f, 0)->setData(Qt::UserRole, b.idBeneficiario);
         tblBeneficiarios->item(f, 0)->setData(Qt::UserRole + 1, b.activo);
+        tblBeneficiarios->item(f, 0)->setData(Qt::UserRole + 2, b.identificador);
     }
     tblBeneficiarios->setSortingEnabled(true);
 }
 
 void AltasBajasPage::confirmarCambio(int fila) {
     const auto* item = tblBeneficiarios->item(fila, 0);
-    const int id = item->data(Qt::UserRole).toInt();
+    if (!item) return;
+    const QString identificador = item->data(Qt::UserRole + 2).toString();
+    if (identificador.isEmpty()) {
+        if (auto* ventana = BaseWindow::de(this))
+            ventana->mostrarMensaje("No se pudo identificar al beneficiario seleccionado.", true);
+        return;
+    }
     const bool activar = !item->data(Qt::UserRole + 1).toBool();
     const QString pregunta = QString("¿%1 a %2?")
         .arg(activar ? "Dar de alta" : "Dar de baja", tblBeneficiarios->item(fila, 1)->text());
@@ -76,8 +83,10 @@ void AltasBajasPage::confirmarCambio(int fila) {
         m.etiqueta = "CONFIRMACIÓN";
         m.titulo = pregunta;
         m.botones = {{"Cancelar", "chip"}, {activar ? "Dar de alta" : "Dar de baja", "primario"}};
-        ventana->mostrarModal(m, [this, id, activar](int i) { if (i == 1) emit cambiarEstadoRequested(id, activar); });
+        ventana->mostrarModal(m, [this, identificador, activar](int i) {
+            if (i == 1) emit cambiarEstadoRequested(identificador, activar);
+        });
     } else if (QMessageBox::question(this, "UPARK", pregunta) == QMessageBox::Yes) {
-        emit cambiarEstadoRequested(id, activar);
+        emit cambiarEstadoRequested(identificador, activar);
     }
 }

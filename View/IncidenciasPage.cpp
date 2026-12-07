@@ -2,9 +2,10 @@
 #include "UiUtils.h"
 
 #include <QComboBox>
-#include <QDateTimeEdit>
 #include <QGridLayout>
 #include <QLineEdit>
+#include <QPushButton>
+#include <QSignalBlocker>
 
 IncidenciasPage::IncidenciasPage(QWidget* parent) : QWidget(parent) {
     auto* raiz = new QVBoxLayout(this);
@@ -21,11 +22,9 @@ IncidenciasPage::IncidenciasPage(QWidget* parent) : QWidget(parent) {
     chips->setSpacing(8);
     chipActivas = ui::label("0 incidencias activas", "insignia");
     chipActivas->setProperty("tono", "ambar");
-    chipAtencion = ui::label("0 en atención", "insignia");
-    chipAtencion->setProperty("tono", "gris");
     chipResueltas = ui::label("0 resueltas hoy", "insignia");
     chipResueltas->setProperty("tono", "verde");
-    for (auto* c : {chipActivas, chipAtencion, chipResueltas}) chips->addWidget(c);
+    for (auto* c : {chipActivas, chipResueltas}) chips->addWidget(c);
     chips->addStretch();
     v->addLayout(chips);
 
@@ -38,36 +37,27 @@ IncidenciasPage::IncidenciasPage(QWidget* parent) : QWidget(parent) {
     g->addWidget(ui::label("Nueva incidencia", "lblTituloSeccion"), 0, 0, 1, 3);
     cmbTipo = new QComboBox;
     cmbTipo->setObjectName("cmbTipoIncidencia");
-    txtBeneficiario = new QLineEdit;
-    txtBeneficiario->setObjectName("txtBeneficiarioIncidencia");
-    txtVehiculo = new QLineEdit;
-    txtVehiculo->setObjectName("txtVehiculoIncidencia");
+    cmbTipo->setEditable(true);
+    cmbTipo->setInsertPolicy(QComboBox::NoInsert);
+    cmbTipo->lineEdit()->setMaxLength(200);
+    cmbRegistro = new QComboBox;
+    cmbRegistro->setObjectName("cmbEstanciaIncidencia");
     txtDescripcion = new QLineEdit;
     txtDescripcion->setObjectName("txtDescripcionIncidencia");
-    dtFecha = new QDateTimeEdit(QDateTime::currentDateTime());
-    dtFecha->setObjectName("dtFechaIncidencia");
-    dtFecha->setButtonSymbols(QAbstractSpinBox::NoButtons);
-    dtFecha->setDisplayFormat("dd/MM/yyyy · HH:mm 'h'");
-    cmbEstado = new QComboBox;
-    cmbEstado->setObjectName("cmbEstadoIncidencia");
+    txtDescripcion->setMaxLength(200);
     cmbTipo->setProperty("campo", true);
-    cmbEstado->setProperty("campo", true);
+    cmbRegistro->setProperty("campo", true);
     g->addWidget(ui::label("Tipo de incidencia *", "lblFiltro"), 1, 0);
-    g->addWidget(ui::label("Beneficiario relacionado", "lblFiltro"), 1, 1);
-    g->addWidget(ui::label("Vehículo relacionado", "lblFiltro"), 1, 2);
+    g->addWidget(ui::label("Estancia activa relacionada *", "lblFiltro"), 1, 1, 1, 2);
     g->addWidget(cmbTipo, 2, 0);
-    g->addWidget(txtBeneficiario, 2, 1);
-    g->addWidget(txtVehiculo, 2, 2);
+    g->addWidget(cmbRegistro, 2, 1, 1, 2);
     g->addWidget(ui::label("Descripción *", "lblFiltro"), 3, 0, 1, 3);
     g->addWidget(txtDescripcion, 4, 0, 1, 3);
-    g->addWidget(ui::label("Fecha y hora", "lblFiltro"), 5, 0);
-    g->addWidget(ui::label("Estado", "lblFiltro"), 5, 1);
-    g->addWidget(dtFecha, 6, 0);
-    g->addWidget(cmbEstado, 6, 1);
-    auto* btnRegistrar = ui::button("Registrar incidencia", "btnRegistrarIncidencia", "primario");
-    g->addWidget(btnRegistrar, 6, 2);
-    lblError = ui::label("* Campos obligatorios. Beneficiario y vehículo son opcionales.", "lblSubtitulo");
-    g->addWidget(lblError, 7, 0, 1, 3);
+    lblError = ui::label("La incidencia se registrará como Abierta con la fecha actual.", "lblSubtitulo");
+    g->addWidget(lblError, 5, 0, 1, 2);
+    btnRegistrar = ui::button("Registrar incidencia", "btnRegistrarIncidencia", "primario");
+    g->addWidget(btnRegistrar, 5, 2);
+    btnRegistrar->setEnabled(false);
     for (int c = 0; c < 3; ++c) g->setColumnStretch(c, 1);
     v->addWidget(form);
 
@@ -81,7 +71,7 @@ IncidenciasPage::IncidenciasPage(QWidget* parent) : QWidget(parent) {
 
     tabla = new QTableWidget;
     tabla->setObjectName("tblIncidencias");
-    ui::configurarTabla(tabla, {"Tipo / Descripción", "Beneficiario", "Vehículo", "Fecha y hora", "Estado"});
+    ui::configurarTabla(tabla, {"Tipo / Descripción", "Beneficiario", "Vehículo", "Fecha", "Estado"});
     tabla->verticalHeader()->setDefaultSectionSize(62);
     for (int c = 1; c < 5; ++c) tabla->horizontalHeader()->setSectionResizeMode(c, QHeaderView::Fixed);
     tabla->setColumnWidth(1, 170); tabla->setColumnWidth(2, 140); tabla->setColumnWidth(3, 170); tabla->setColumnWidth(4, 130);
@@ -95,39 +85,62 @@ IncidenciasPage::IncidenciasPage(QWidget* parent) : QWidget(parent) {
 
     setEstados({});
     connect(btnRegistrar, &QPushButton::clicked, this, [this] {
+        const QString tipo = cmbTipo->currentText().trimmed();
+        const QString idRegistro = cmbRegistro->currentData().toString();
         const QString desc = txtDescripcion->text().trimmed();
-        if (cmbTipo->currentText().isEmpty() || desc.isEmpty()) {
-            lblError->setText("Completa los campos obligatorios (*).");
+        if (tipo.isEmpty() || idRegistro.isEmpty() || desc.isEmpty()) {
+            lblError->setText("Selecciona un tipo y una estancia activa, y escribe la descripción.");
             lblError->setObjectName("lblError");
             lblError->style()->unpolish(lblError);
             lblError->style()->polish(lblError);
             return;
         }
-        emit registrarRequested({cmbTipo->currentText(), txtBeneficiario->text().trimmed(), txtVehiculo->text().trimmed(),
-                                 desc, cmbEstado->currentText(), dtFecha->dateTime()});
+        emit registrarRequested({tipo, idRegistro, desc});
     });
     connect(cmbFiltroEstado, &QComboBox::currentIndexChanged, this,
             [this] { emit filtroCambiado(cmbFiltroEstado->currentData().toString()); });
 }
 
 void IncidenciasPage::setTipos(const QStringList& tipos) {
+    const QString tipoSeleccionado = cmbTipo->currentText();
     cmbTipo->clear();
     cmbTipo->addItems(tipos);
+    cmbTipo->setEditText(tipoSeleccionado);
 }
 
 void IncidenciasPage::setEstados(const QStringList& estados) {
-    cmbEstado->clear();
-    cmbEstado->addItems(estados);
+    const QString estadoSeleccionado = cmbFiltroEstado->currentData().toString();
     const QSignalBlocker b(cmbFiltroEstado);
     cmbFiltroEstado->clear();
     cmbFiltroEstado->addItem("Todos los estados", QString());
     for (const auto& e : estados) cmbFiltroEstado->addItem(e, e);
+    const int indice = cmbFiltroEstado->findData(estadoSeleccionado);
+    cmbFiltroEstado->setCurrentIndex(indice < 0 ? 0 : indice);
 }
 
-void IncidenciasPage::setResumen(int activas, int enAtencion, int resueltas) {
+void IncidenciasPage::setEstancias(const QVector<IncidenciaEstancia>& estancias) {
+    const QString folioSeleccionado = cmbRegistro->currentData().toString();
+    const QSignalBlocker b(cmbRegistro);
+    cmbRegistro->clear();
+    cmbRegistro->addItem(estancias.isEmpty() ? "No hay estancias activas" : "Selecciona una estancia",
+                         QString());
+    for (const IncidenciaEstancia& estancia : estancias) {
+        const QString texto = QString("Folio %1 · %2 · %3")
+                                  .arg(estancia.folio, estancia.placa, estancia.beneficiario);
+        cmbRegistro->addItem(texto, estancia.folio);
+    }
+    const int indice = cmbRegistro->findData(folioSeleccionado);
+    cmbRegistro->setCurrentIndex(indice < 0 ? 0 : indice);
+    btnRegistrar->setEnabled(!estancias.isEmpty());
+}
+
+void IncidenciasPage::setResumen(int activas, int resueltas) {
     chipActivas->setText(QString("%1 incidencias activas").arg(activas));
-    chipAtencion->setText(QString("%1 en atención").arg(enAtencion));
     chipResueltas->setText(QString("%1 resueltas hoy").arg(resueltas));
+}
+
+QString IncidenciasPage::filtroEstado() const {
+    return cmbFiltroEstado->currentData().toString();
 }
 
 void IncidenciasPage::setIncidencias(const QVector<IncidenciaFila>& filas, int total) {
@@ -138,7 +151,8 @@ void IncidenciasPage::setIncidencias(const QVector<IncidenciaFila>& filas, int t
                                i.vehiculo.isEmpty() ? "No aplica" : i.vehiculo, i.fechaHora, QString()};
         for (int k = 0; k < c.size(); ++k) tabla->setItem(f, k, new QTableWidgetItem(c[k]));
         const QString e = i.estado.toLower();
-        ui::ponerInsignia(tabla, f, 4, i.estado, e.contains("activa") ? "ambar" : e.contains("resuelta") ? "verde" : "gris");
+        ui::ponerInsignia(tabla, f, 4, i.estado,
+                          e.contains("abierta") ? "ambar" : e.contains("resuelta") ? "verde" : "gris");
     }
     lblVacio->setVisible(filas.isEmpty());
     lblPie->setText(filas.isEmpty() ? QString()
@@ -147,11 +161,11 @@ void IncidenciasPage::setIncidencias(const QVector<IncidenciaFila>& filas, int t
 }
 
 void IncidenciasPage::limpiarFormulario() {
-    txtBeneficiario->clear();
-    txtVehiculo->clear();
+    cmbTipo->setCurrentIndex(-1);
+    cmbTipo->setEditText(QString());
+    cmbRegistro->setCurrentIndex(0);
     txtDescripcion->clear();
-    dtFecha->setDateTime(QDateTime::currentDateTime());
-    lblError->setText("* Campos obligatorios. Beneficiario y vehículo son opcionales.");
+    lblError->setText("La incidencia se registrará como Abierta con la fecha actual.");
     lblError->setObjectName("lblSubtitulo");
     lblError->style()->unpolish(lblError);
     lblError->style()->polish(lblError);

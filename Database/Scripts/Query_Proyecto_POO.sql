@@ -200,3 +200,100 @@ alter table Beneficiario alter column Periodo_Fin date not null;
 select COLUMN_NAME, IS_NULLABLE
 from INFORMATION_SCHEMA.COLUMNS
 where TABLE_NAME = 'Beneficiario' and COLUMN_NAME in ('Periodo_Inicio', 'Periodo_Fin');
+
+----------------------------------------------------------------------------------------------------------------------
+
+GO
+SELECT DB_NAME() AS BaseActual;
+SELECT TABLE_SCHEMA, TABLE_NAME
+FROM INFORMATION_SCHEMA.TABLES
+WHERE TABLE_NAME = 'Beneficiario';
+
+
+SELECT
+    COALESCE(e.Num_Boleta, d.Num_Empleado) AS Identificador,
+    cp.nombre + ' ' + cp.apellido AS Beneficiario,
+    v.Placas
+FROM Beneficiario b
+JOIN CuentaPerfil cp ON cp.id_cuenta = b.Id_Beneficiario
+LEFT JOIN Estudiante e ON e.Id_Beneficiario = b.Id_Beneficiario
+LEFT JOIN DocenteProfesor d ON d.Id_Beneficiario = b.Id_Beneficiario
+JOIN Vehiculo v ON v.Beneficiario_Id = b.Id_Beneficiario AND v.Estatus = 1
+WHERE cp.estado = 'Activo'
+  AND CAST(GETDATE() AS date) BETWEEN b.Periodo_Inicio AND b.Periodo_Fin
+  AND (e.Num_Boleta IS NOT NULL OR d.Num_Empleado IS NOT NULL)
+  AND NOT EXISTS (
+      SELECT 1
+      FROM Registros r
+      WHERE r.Beneficiario_Id = b.Id_Beneficiario
+        AND r.FechaHora_Salida IS NULL
+  )
+ORDER BY Identificador;
+
+
+----------------------------------------------------------------------------------------------------------------------
+
+GO
+
+DECLARE @OperadorId INT =
+    (SELECT TOP (1) Id_Operador FROM Operador ORDER BY Id_Operador);
+DECLARE @BeneficiarioId INT, @VehiculoId INT, @CajonId INT, @Folio INT;
+
+IF @OperadorId IS NULL
+    THROW 51000, 'No hay operadores registrados.', 1;
+
+SELECT TOP (1)
+    @BeneficiarioId = b.Id_Beneficiario,
+    @VehiculoId = v.Id_Vehiculo,
+    @CajonId = c.Id_Cajon
+FROM Beneficiario b
+JOIN CuentaPerfil cp ON cp.id_cuenta = b.Id_Beneficiario
+JOIN Vehiculo v ON v.Beneficiario_Id = b.Id_Beneficiario
+JOIN Cajones c ON c.Id_Cajon = b.Cajon_Id
+WHERE cp.estado = 'Activo'
+  AND v.Estatus = 1
+  AND c.Estado = 'Libre'
+  AND NOT EXISTS (
+      SELECT 1
+      FROM Registros r
+      WHERE r.Beneficiario_Id = b.Id_Beneficiario
+        AND r.FechaHora_Salida IS NULL
+  )
+ORDER BY b.Id_Beneficiario, v.Id_Vehiculo;
+
+IF @BeneficiarioId IS NULL
+    THROW 51001, 'No se encontró un beneficiario con vehículo y cajón libre, sin estancia activa.', 1;
+
+BEGIN TRY
+    BEGIN TRANSACTION;
+
+    INSERT INTO Registros
+        (FechaHora_Entrada, FechaHora_Salida, Solicitud_Salida,
+         Beneficiario_Id, Operador_Id, Vehiculo_Id)
+    VALUES
+        (SYSDATETIME(), NULL, 0, @BeneficiarioId, @OperadorId, @VehiculoId);
+
+    SET @Folio = SCOPE_IDENTITY();
+
+    UPDATE Cajones
+    SET Estado = 'Ocupado'
+    WHERE Id_Cajon = @CajonId;
+
+    COMMIT TRANSACTION;
+END TRY
+BEGIN CATCH
+    IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
+    THROW;
+END CATCH;
+
+SELECT @Folio AS Folio,
+       v.Placas,
+       z.Nombre_Zona AS Zona,
+       r.FechaHora_Entrada,
+       CONVERT(date, r.FechaHora_Entrada) AS FechaParaElFiltro
+FROM Registros r
+JOIN Vehiculo v ON v.Id_Vehiculo = r.Vehiculo_Id
+JOIN Beneficiario b ON b.Id_Beneficiario = r.Beneficiario_Id
+JOIN Cajones c ON c.Id_Cajon = b.Cajon_Id
+JOIN Zonas z ON z.Id_Zona = c.Zona_Id
+WHERE r.Id_Registro = @Folio;

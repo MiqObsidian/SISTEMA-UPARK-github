@@ -2,9 +2,9 @@
 #include <QWidget>
 #include "ViewTypes.h"
 class QComboBox;
-class QDateTimeEdit;
 class QLabel;
 class QLineEdit;
+class QPushButton;
 class QTableWidget;
 
 // Operador · Incidencias. Los tipos y estados llegan como datos (no se inventan en la UI).
@@ -14,8 +14,10 @@ public:
     explicit IncidenciasPage(QWidget* parent = nullptr);
     void setTipos(const QStringList& tipos);
     void setEstados(const QStringList& estados);
+    void setEstancias(const QVector<IncidenciaEstancia>& estancias);
     void setIncidencias(const QVector<IncidenciaFila>& filas, int total);
-    void setResumen(int activas, int enAtencion, int resueltasHoy);
+    void setResumen(int activas, int resueltasHoy);
+    QString filtroEstado() const;
     void limpiarFormulario();
 
 signals:
@@ -23,9 +25,9 @@ signals:
     void filtroCambiado(const QString& estado);   // vacío = todos
 
 private:
-    QComboBox *cmbTipo, *cmbEstado, *cmbFiltroEstado;
-    QLineEdit *txtBeneficiario, *txtVehiculo, *txtDescripcion;
-    QDateTimeEdit* dtFecha;
-    QLabel *chipActivas, *chipAtencion, *chipResueltas, *lblError, *lblPie, *lblVacio;
+    QComboBox *cmbTipo, *cmbRegistro, *cmbFiltroEstado;
+    QLineEdit* txtDescripcion;
+    QPushButton* btnRegistrar;
+    QLabel *chipActivas, *chipResueltas, *lblError, *lblPie, *lblVacio;
     QTableWidget* tabla;
 };

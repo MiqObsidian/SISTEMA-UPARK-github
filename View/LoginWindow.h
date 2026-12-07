@@ -19,6 +19,7 @@ public:
 
 signals:
     void loginRequested(const QString& usuario, const QString& contrasena);
+    void solicitarSalidaRequested(const QString& identificador);
 
 private:
     void intentar();

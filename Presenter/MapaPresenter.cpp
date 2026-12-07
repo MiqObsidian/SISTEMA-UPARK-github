@@ -2,6 +2,8 @@
 
 #include "BaseWindow.h"
 #include "Controller/Aplicacion.h"
+#include "DTO/CajonDTO.h"
+#include "DTO/ZonaDTO.h"
 #include "ZonasPage.h"
 
 #include <QComboBox>
@@ -63,34 +65,51 @@ bool pedirUbicacion(QWidget* padre, const QString& titulo, const QString& textoA
 
 bool cargarCajones(Aplicacion& backend,
                    QMap<QString, std::vector<CajonDTO>>& porZona,
+                   QMap<QString, int>& capacidadesPorZona,
                    QString& error) {
     porZona.clear();
-    std::vector<std::string> nombresZona;
-    const ResultadoDTO zonasResultado = backend.cajones().listarZonas(nombresZona);
+    capacidadesPorZona.clear();
+    std::vector<ZonaDTO> zonas;
+    const ResultadoDTO zonasResultado = backend.cajones().listarZonas(zonas);
     if (!zonasResultado.exito) {
         error = aTexto(zonasResultado.mensaje);
         return false;
     }
-    for (const std::string& zona : nombresZona)
-        porZona.insert(aTexto(zona), std::vector<CajonDTO>{});
-
-    for (const std::string& estado : {std::string("Libre"), std::string("Ocupado"),
-                                      std::string("Deshabilitado")}) {
-        std::vector<CajonDTO> cajones;
-        const ResultadoDTO resultado = backend.cajones().listarPorEstado(estado, cajones);
-        if (!resultado.exito) {
+    for (const ZonaDTO& zona : zonas) {
+        const QString nombre = aTexto(zona.nombre).trimmed();
+        if (nombre.isEmpty()) {
             porZona.clear();
-            error = aTexto(resultado.mensaje);
+            capacidadesPorZona.clear();
+            error = "La base de datos devolvió una zona sin nombre.";
             return false;
         }
-        for (const CajonDTO& cajon : cajones) {
-            if (cajon.zona.empty()) {
-                porZona.clear();
-                error = "La base de datos devolvió un cajón sin zona asignada.";
-                return false;
-            }
-            porZona[aTexto(cajon.zona)].push_back(cajon);
+        auto capacidadExistente = capacidadesPorZona.find(nombre);
+        if (capacidadExistente == capacidadesPorZona.end()) {
+            porZona.insert(nombre, std::vector<CajonDTO>{});
+            capacidadesPorZona.insert(nombre, zona.capacidadTotal);
+        } else if (zona.capacidadTotal > capacidadExistente.value()) {
+            capacidadExistente.value() = zona.capacidadTotal;
         }
+    }
+
+    std::vector<CajonDTO> cajones;
+    const ResultadoDTO resultado = backend.cajones().listarTodos(cajones);
+    if (!resultado.exito) {
+        porZona.clear();
+        capacidadesPorZona.clear();
+        error = aTexto(resultado.mensaje);
+        return false;
+    }
+    for (const CajonDTO& cajon : cajones) {
+        const QString nombre = aTexto(cajon.zona).trimmed();
+        auto zona = porZona.find(nombre);
+        if (nombre.isEmpty() || zona == porZona.end()) {
+            porZona.clear();
+            capacidadesPorZona.clear();
+            error = "La base de datos devolvió un cajón sin una zona válida.";
+            return false;
+        }
+        zona.value().push_back(cajon);
     }
 
     for (auto it = porZona.begin(); it != porZona.end(); ++it) {
@@ -139,23 +158,29 @@ void mostrarZona(ZonasPage* pagina, const QMap<QString, std::vector<CajonDTO>>& 
         item.seccion = seccion;
         item.fila = cajon.fila;
         item.estado = estado;
+        item.tipo = aTexto(cajon.tipoVehiculo);
+        item.vehiculo = QString("%1 %2")
+            .arg(aTexto(cajon.fabricanteVehiculo), aTexto(cajon.modeloVehiculo))
+            .trimmed();
+        item.placa = aTexto(cajon.placaVehiculo);
         vista.append(item);
     }
     pagina->setCajones(zona, vista);
 }
 
 void actualizarMapa(Aplicacion& backend, BaseWindow* ventana, ZonasPage* pagina,
-                    QMap<QString, std::vector<CajonDTO>>& porZona) {
+                    QMap<QString, std::vector<CajonDTO>>& porZona,
+                    QMap<QString, int>& capacidadesPorZona) {
     QString error;
-    if (!cargarCajones(backend, porZona, error)) {
+    if (!cargarCajones(backend, porZona, capacidadesPorZona, error)) {
         if (ventana) ventana->mostrarMensaje(error, true);
         return;
     }
 
     QStringList zonas = porZona.keys();
     pagina->setZonas(zonas);
-    for (auto it = porZona.cbegin(); it != porZona.cend(); ++it)
-        pagina->setCapacidadZona(it.key(), static_cast<int>(it.value().size()));
+    for (auto it = capacidadesPorZona.cbegin(); it != capacidadesPorZona.cend(); ++it)
+        pagina->setCapacidadZona(it.key(), it.value());
     mostrarZona(pagina, porZona);
 }
 
@@ -166,8 +191,9 @@ void conectarMapa(Aplicacion& backend, BaseWindow* ventana, ZonasPage* pagina,
     if (!pagina) return;
 
     auto cajonesPorZona = std::make_shared<QMap<QString, std::vector<CajonDTO>>>();
-    auto recargar = [&backend, ventana, pagina, cajonesPorZona](const QString&) {
-        actualizarMapa(backend, ventana, pagina, *cajonesPorZona);
+    auto capacidadesPorZona = std::make_shared<QMap<QString, int>>();
+    auto recargar = [&backend, ventana, pagina, cajonesPorZona, capacidadesPorZona](const QString&) {
+        actualizarMapa(backend, ventana, pagina, *cajonesPorZona, *capacidadesPorZona);
     };
     QObject::connect(pagina, &ZonasPage::zonaCambiada, pagina,
                      [pagina, cajonesPorZona](const QString&) {
@@ -299,5 +325,5 @@ void conectarMapa(Aplicacion& backend, BaseWindow* ventana, ZonasPage* pagina,
                          [recargar, pagina] { recargar(pagina->zonaSeleccionada()); });
     }
 
-    actualizarMapa(backend, ventana, pagina, *cajonesPorZona);
+    actualizarMapa(backend, ventana, pagina, *cajonesPorZona, *capacidadesPorZona);
 }

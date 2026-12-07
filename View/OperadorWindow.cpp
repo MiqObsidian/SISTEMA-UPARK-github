@@ -10,6 +10,7 @@
 
 #include <algorithm>
 #include <memory>
+#include <QDate>
 
 namespace {
 QString qt(const std::string& value) {
@@ -22,6 +23,14 @@ QString duracion(const QString& minutosTexto) {
     if (!ok) return QString();
     if (minutos < 60) return QString("%1 min").arg(minutos);
     return QString("%1 h %2 min").arg(minutos / 60).arg(minutos % 60);
+}
+
+IncidenciaFila filaIncidencia(const IncidenciaDTO& incidencia) {
+    const QDate fecha = QDate::fromString(qt(incidencia.fechaCreacion), "yyyy-MM-dd");
+    return {qt(incidencia.tipoIncidencia), qt(incidencia.descripcion),
+            qt(incidencia.nombreBeneficiario), qt(incidencia.placaVehiculo),
+            fecha.isValid() ? fecha.toString("dd/MM/yyyy") : qt(incidencia.fechaCreacion),
+            qt(incidencia.estado)};
 }
 
 EstanciaFila filaEstancia(const RegistroDTO& registro) {
@@ -44,7 +53,7 @@ OperadorWindow::OperadorWindow(QWidget* parent)
     idxDentro = agregarPagina("Vehículos dentro", "vehiculo", paginaDentro);
     idxSalida = agregarPagina("Registrar salida", "registrar_salida", paginaSalida);
     idxMapa = agregarPagina("Mapa de\nestacionamiento", "mapa", paginaMapa);
-    agregarPagina("Incidencias", "avisos_incidencias", paginaIncidencias);
+    idxIncidencias = agregarPagina("Incidencias", "avisos_incidencias", paginaIncidencias);
 
     connect(paginaDashboard, &DashboardPage::accionRequested, this, [this](const QString& k) {
         mostrarPagina(k == "entrada" ? idxEntrada : k == "salida" ? idxSalida : k == "mapa" ? idxMapa : idxDentro);
@@ -97,10 +106,73 @@ void OperadorWindow::conectarBackend(Aplicacion& backend) {
         paginaDentro->setPagina(pagina, paginas);
     };
 
+    auto cargarIncidencias = [this, &backend](const QString& filtroEstado) {
+        std::vector<IncidenciaDTO> abiertas;
+        std::vector<IncidenciaDTO> resueltas;
+        ResultadoDTO resultado = backend.incidencias().listarPorEstado("Abierta", abiertas);
+        if (!resultado.exito) {
+            paginaIncidencias->setIncidencias({}, 0);
+            paginaIncidencias->setEstancias({});
+            mostrarMensaje(qt(resultado.mensaje), true);
+            return;
+        }
+        resultado = backend.incidencias().listarPorEstado("Resuelta", resueltas);
+        if (!resultado.exito) {
+            paginaIncidencias->setIncidencias({}, 0);
+            paginaIncidencias->setEstancias({});
+            mostrarMensaje(qt(resultado.mensaje), true);
+            return;
+        }
+
+        std::vector<IncidenciaDTO> incidencias = abiertas;
+        incidencias.insert(incidencias.end(), resueltas.begin(), resueltas.end());
+        std::sort(incidencias.begin(), incidencias.end(),
+                  [](const IncidenciaDTO& a, const IncidenciaDTO& b) {
+            return QString::fromLocal8Bit(a.idIncidencia.c_str()).toInt() >
+                   QString::fromLocal8Bit(b.idIncidencia.c_str()).toInt();
+        });
+
+        QStringList tipos;
+        QVector<IncidenciaFila> filas;
+        int resueltasHoy = 0;
+        const QString hoy = QDate::currentDate().toString("yyyy-MM-dd");
+        for (const IncidenciaDTO& incidencia : incidencias) {
+            const QString tipo = qt(incidencia.tipoIncidencia);
+            if (!tipo.isEmpty() && !tipos.contains(tipo)) tipos.append(tipo);
+            if (incidencia.estado == "Resuelta" &&
+                qt(incidencia.fechaCreacion) == hoy) {
+                ++resueltasHoy;
+            }
+            if (filtroEstado.isEmpty() || qt(incidencia.estado) == filtroEstado)
+                filas.append(filaIncidencia(incidencia));
+        }
+        paginaIncidencias->setTipos(tipos);
+        paginaIncidencias->setEstados({"Abierta", "Resuelta"});
+        paginaIncidencias->setIncidencias(filas, filas.size());
+        paginaIncidencias->setResumen(static_cast<int>(abiertas.size()), resueltasHoy);
+
+        std::vector<RegistroDTO> registros;
+        resultado = backend.acceso().consultarVehiculosDentro(registros);
+        if (!resultado.exito) {
+            paginaIncidencias->setEstancias({});
+            mostrarMensaje(qt(resultado.mensaje), true);
+            return;
+        }
+        QVector<IncidenciaEstancia> estancias;
+        estancias.reserve(static_cast<int>(registros.size()));
+        for (const RegistroDTO& registro : registros) {
+            estancias.append({qt(registro.idRegistro), qt(registro.placa),
+                              qt(registro.nombreBeneficiario)});
+        }
+        paginaIncidencias->setEstancias(estancias);
+    };
+
     connect(this, &BaseWindow::paginaCambiada, this,
-            [this, &backend, actualizarDashboard, cargarEstancias](int indice) {
+            [this, &backend, actualizarDashboard, cargarEstancias, cargarIncidencias](int indice) {
         if (indice == idxDashboard) actualizarDashboard();
         else if (indice == idxDentro) cargarEstancias(paginaDentro->filtros());
+        else if (indice == idxIncidencias)
+            cargarIncidencias(paginaIncidencias->filtroEstado());
     });
 
     connect(paginaEntrada, &RegistrarEntradaPage::consultarRequested, this,
@@ -261,7 +333,7 @@ void OperadorWindow::conectarBackend(Aplicacion& backend) {
         } else {
             detalle.solicitud = "Sin solicitud de salida";
             detalle.solicitudEstado = "No solicitada";
-            detalle.solicitudNota = "El beneficiario debe solicitar la salida antes de que el operador la confirme.";
+            detalle.solicitudNota = "El beneficiario debe solicitar la salida desde la pantalla de acceso antes de que el operador la confirme.";
         }
         paginaSalida->mostrarEstancia(detalle);
     });
@@ -301,14 +373,40 @@ void OperadorWindow::conectarBackend(Aplicacion& backend) {
         cargarEstancias(paginaDentro->filtros());
     });
 
-    connect(paginaDentro, &VehiculosDentroPage::buscarRequested, this, cargarEstancias);
+    connect(paginaDentro, &VehiculosDentroPage::buscarRequested, this,
+            [this, cargarEstancias](const FiltrosEstancias& filtros) {
+        paginaEstancias_ = 1;
+        cargarEstancias(filtros);
+    });
     connect(paginaDentro, &VehiculosDentroPage::limpiarFiltrosRequested, this,
-            [this, cargarEstancias] { cargarEstancias(paginaDentro->filtros()); });
+            [this, cargarEstancias] {
+        paginaEstancias_ = 1;
+        cargarEstancias(paginaDentro->filtros());
+    });
     connect(paginaDentro, &VehiculosDentroPage::paginaSolicitada, this,
             [this, cargarEstancias](int delta) {
         paginaEstancias_ += delta;
         cargarEstancias(paginaDentro->filtros());
     });
+
+    connect(paginaIncidencias, &IncidenciasPage::registrarRequested, this,
+            [this, &backend, actualizarDashboard, cargarIncidencias](const IncidenciaForm& formulario) {
+        IncidenciaDTO incidencia;
+        incidencia.tipoIncidencia = formulario.tipo.toLocal8Bit().toStdString();
+        incidencia.idRegistro = formulario.idRegistro.toLocal8Bit().toStdString();
+        incidencia.descripcion = formulario.descripcion.toLocal8Bit().toStdString();
+        const ResultadoDTO resultado = backend.incidencias().registrar(incidencia);
+        if (!resultado.exito) {
+            mostrarMensaje(qt(resultado.mensaje), true);
+            return;
+        }
+
+        mostrarMensaje(QString("Incidencia registrada. Folio %1.").arg(qt(resultado.dato)));
+        paginaIncidencias->limpiarFormulario();
+        cargarIncidencias(paginaIncidencias->filtroEstado());
+        actualizarDashboard();
+    });
+    connect(paginaIncidencias, &IncidenciasPage::filtroCambiado, this, cargarIncidencias);
 
     actualizarDashboard();
 }

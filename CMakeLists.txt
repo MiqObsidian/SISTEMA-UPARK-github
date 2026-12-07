@@ -34,5 +34,5 @@ target_link_libraries(upark_core PUBLIC odbc32 bcrypt)
 add_subdirectory(View)
 
 qt_add_executable(SistemaUPark main.cpp Presenter/DashboardPresenter.cpp Presenter/HistorialPresenter.cpp
-    Presenter/MapaPresenter.cpp ${UPARK_QRC})
+    Presenter/AltasBajasPresenter.cpp Presenter/MapaPresenter.cpp ${UPARK_QRC})
 target_link_libraries(SistemaUPark PRIVATE upark_view upark_core Qt6::Widgets)

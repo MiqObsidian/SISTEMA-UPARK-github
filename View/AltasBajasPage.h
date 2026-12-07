@@ -16,7 +16,7 @@ public:
 
 signals:
     void tipoCambiado(const QString& tipo);
-    void cambiarEstadoRequested(int idBeneficiario, bool activar);
+    void cambiarEstadoRequested(const QString& identificador, bool activar);
 
 private:
     void confirmarCambio(int fila);

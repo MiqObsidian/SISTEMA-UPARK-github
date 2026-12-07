@@ -6,6 +6,7 @@
 
 #include "../Database/ConexionBD.h"
 #include "../DTO/CajonDTO.h"
+#include "../DTO/ZonaDTO.h"
 
 using std::vector;
 using std::string;
@@ -34,8 +35,11 @@ public:
     // Listar cajones por estado
     vector<CajonDTO> listarPorEstado(const string& estado);
 
-    // Listar los nombres de todas las zonas, incluidas las que aún no tienen cajones
-    vector<string> listarZonas();
+    // Listar todos los cajones, sin filtrar por estado
+    vector<CajonDTO> listarTodos();
+
+    // Listar zonas y capacidad configurada, incluidas las que aún no tienen cajones
+    vector<ZonaDTO> listarZonas();
 
     // Agregar un cajón al final de la numeración de su zona
     bool agregarCajon(const string& zona, const string& seccion, int fila,

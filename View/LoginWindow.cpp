@@ -2,6 +2,7 @@
 #include "UiUtils.h"
 
 #include <QGraphicsDropShadowEffect>
+#include <QInputDialog>
 #include <QLineEdit>
 #include <QPainter>
 #include <QPainterPath>
@@ -108,6 +109,9 @@ LoginWindow::LoginWindow(QWidget* parent) : QWidget(parent) {
     btnIniciar->setDefault(true);
     v->addWidget(btnIniciar);
 
+    auto* btnSolicitarSalida = ui::button("Beneficiario: solicitar salida", "btnSolicitarSalida", "neutro");
+    v->addWidget(btnSolicitarSalida);
+
     columna->addWidget(tarjeta, 0, Qt::AlignHCenter);
     auto* pie = ui::label("Sistema de Gestión y Control de Acceso Vehicular | UPIICSA", "lblPieLogin");
     pie->setAlignment(Qt::AlignCenter);
@@ -116,6 +120,14 @@ LoginWindow::LoginWindow(QWidget* parent) : QWidget(parent) {
     raiz->addStretch();
 
     connect(btnIniciar, &QPushButton::clicked, this, &LoginWindow::intentar);
+    connect(btnSolicitarSalida, &QPushButton::clicked, this, [this] {
+        bool aceptado = false;
+        const QString identificador = QInputDialog::getText(
+            this, "Solicitar salida", "Ingresa tu boleta o número de empleado:",
+            QLineEdit::Normal, QString(), &aceptado).trimmed();
+        if (aceptado && !identificador.isEmpty())
+            emit solicitarSalidaRequested(identificador);
+    });
     connect(txtUsuario, &QLineEdit::returnPressed, this, &LoginWindow::intentar);
     connect(txtContrasena, &QLineEdit::returnPressed, this, &LoginWindow::intentar);
     connect(btnMostrar, &QPushButton::toggled, this, [this](bool ver) {

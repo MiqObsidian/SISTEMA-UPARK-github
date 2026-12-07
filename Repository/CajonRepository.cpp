@@ -16,9 +16,21 @@ static const string SELECT_CAJON =
     "ISNULL(c.Estado, ''), "
     "ISNULL(z.Nombre_Zona, ''), "
     "ISNULL(c.Seccion, 'A'), "
-    "c.Fila "
+    "c.Fila, "
+    "ISNULL(vehiculoActual.Tipo, ''), "
+    "ISNULL(vehiculoActual.Fabricante, ''), "
+    "ISNULL(vehiculoActual.Modelo, ''), "
+    "ISNULL(vehiculoActual.Placas, '') "
     "FROM Cajones c "
-    "LEFT JOIN Zonas z ON c.Zona_Id = z.Id_Zona ";
+    "LEFT JOIN Zonas z ON c.Zona_Id = z.Id_Zona "
+    "OUTER APPLY ("
+    "SELECT TOP 1 v.Tipo, v.Fabricante, v.Modelo, v.Placas "
+    "FROM Beneficiario b "
+    "INNER JOIN Registros r ON r.Beneficiario_Id = b.Id_Beneficiario "
+    "INNER JOIN Vehiculo v ON v.Id_Vehiculo = r.Vehiculo_Id "
+    "WHERE b.Cajon_Id = c.Id_Cajon AND r.FechaHora_Salida IS NULL "
+    "ORDER BY r.FechaHora_Entrada DESC, r.Id_Registro DESC"
+    ") vehiculoActual ";
 
 // Llena un CajonDTO con la fila actual de la sentencia
 static CajonDTO leerCajon(Sentencia& consulta) {
@@ -29,6 +41,10 @@ static CajonDTO leerCajon(Sentencia& consulta) {
     c.zona     = consulta.leerTexto(4);
     c.seccion  = consulta.leerTexto(5);
     c.fila     = consulta.leerEntero(6);
+    c.tipoVehiculo = consulta.leerTexto(7);
+    c.fabricanteVehiculo = consulta.leerTexto(8);
+    c.modeloVehiculo = consulta.leerTexto(9);
+    c.placaVehiculo = consulta.leerTexto(10);
     return c;
 }
 
@@ -184,8 +200,35 @@ vector<CajonDTO> CajonRepository::listarPorEstado(const string& estado) {
     return cajones;
 }
 
-vector<string> CajonRepository::listarZonas() {
-    vector<string> zonas;
+vector<CajonDTO> CajonRepository::listarTodos() {
+    vector<CajonDTO> cajones;
+    ultimoError.clear();
+
+    if (!conexion.estaConectado()) {
+        ultimoError = "No existe una conexion activa con la base de datos.";
+        return cajones;
+    }
+
+    Sentencia consulta(conexion);
+    if (!consulta.preparar(SELECT_CAJON +
+            "ORDER BY z.Nombre_Zona, c.Seccion, c.Fila, c.Num_cajon, c.Id_Cajon")) {
+        ultimoError = consulta.getUltimoError();
+        return cajones;
+    }
+    if (!consulta.ejecutar()) {
+        ultimoError = consulta.getUltimoError();
+        return cajones;
+    }
+
+    while (consulta.siguiente()) {
+        cajones.push_back(leerCajon(consulta));
+    }
+    if (!consulta.getUltimoError().empty()) ultimoError = consulta.getUltimoError();
+    return cajones;
+}
+
+vector<ZonaDTO> CajonRepository::listarZonas() {
+    vector<ZonaDTO> zonas;
     ultimoError.clear();
 
     if (!conexion.estaConectado()) {
@@ -194,7 +237,9 @@ vector<string> CajonRepository::listarZonas() {
     }
 
     Sentencia consulta(conexion);
-    if (!consulta.preparar("SELECT Nombre_Zona FROM Zonas ORDER BY Nombre_Zona")) {
+    if (!consulta.preparar(
+            "SELECT Nombre_Zona, ISNULL(Capacidad_Total, -1) "
+            "FROM Zonas ORDER BY Nombre_Zona, Id_Zona")) {
         ultimoError = consulta.getUltimoError();
         return zonas;
     }
@@ -204,8 +249,10 @@ vector<string> CajonRepository::listarZonas() {
     }
 
     while (consulta.siguiente()) {
-        const string zona = consulta.leerTexto(1);
-        if (!zona.empty()) zonas.push_back(zona);
+        ZonaDTO zona;
+        zona.nombre = consulta.leerTexto(1);
+        zona.capacidadTotal = consulta.leerEntero(2);
+        if (!zona.nombre.empty()) zonas.push_back(zona);
     }
     if (!consulta.getUltimoError().empty()) ultimoError = consulta.getUltimoError();
     return zonas;

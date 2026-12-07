@@ -13,17 +13,23 @@ static int estadoABit(const string& estado) {
     return estado == "Abierta" ? 1 : 0;
 }
 
-// Columnas comunes de las consultas de incidencias (7 columnas)
+// Columnas comunes de las consultas de incidencias (9 columnas)
 static const string SELECT_INCIDENCIA =
     "SELECT "
-    "CONVERT(VARCHAR(10), Id_Incidencias), "
-    "ISNULL(Tipo_Incidencia, ''), "
-    "ISNULL(Descripcion, ''), "
-    "CASE WHEN Estado = 1 THEN 'Abierta' ELSE 'Resuelta' END, "
-    "ISNULL(CONVERT(VARCHAR(10), Fecha_Creacion, 120), ''), "
-    "ISNULL(CONVERT(VARCHAR(10), Registro_Id), ''), "
-    "ISNULL(CONVERT(VARCHAR(10), Operador_Id), '') "
-    "FROM Incidencias ";
+    "CONVERT(VARCHAR(10), i.Id_Incidencias), "
+    "ISNULL(i.Tipo_Incidencia, ''), "
+    "ISNULL(i.Descripcion, ''), "
+    "CASE WHEN i.Estado = 1 THEN 'Abierta' ELSE 'Resuelta' END, "
+    "ISNULL(CONVERT(VARCHAR(10), i.Fecha_Creacion, 120), ''), "
+    "ISNULL(CONVERT(VARCHAR(10), i.Registro_Id), ''), "
+    "ISNULL(CONVERT(VARCHAR(10), i.Operador_Id), ''), "
+    "ISNULL(LTRIM(RTRIM(cp.nombre + ' ' + cp.apellido)), ''), "
+    "ISNULL(v.Placas, '') "
+    "FROM Incidencias i "
+    "LEFT JOIN Registros r ON i.Registro_Id = r.Id_Registro "
+    "LEFT JOIN Beneficiario b ON r.Beneficiario_Id = b.Id_Beneficiario "
+    "LEFT JOIN CuentaPerfil cp ON b.Id_Beneficiario = cp.id_cuenta "
+    "LEFT JOIN Vehiculo v ON r.Vehiculo_Id = v.Id_Vehiculo ";
 
 // Llena un IncidenciaDTO con la fila actual de la sentencia
 static IncidenciaDTO leerIncidencia(Sentencia& consulta) {
@@ -35,6 +41,8 @@ static IncidenciaDTO leerIncidencia(Sentencia& consulta) {
     i.fechaCreacion  = consulta.leerTexto(5);
     i.idRegistro     = consulta.leerTexto(6);
     i.idOperador     = consulta.leerTexto(7);
+    i.nombreBeneficiario = consulta.leerTexto(8);
+    i.placaVehiculo = consulta.leerTexto(9);
     return i;
 }
 
@@ -128,7 +136,7 @@ bool IncidenciaRepository::buscarPorId(int idIncidencia, IncidenciaDTO& resultad
 
     Sentencia consulta(conexion);
 
-    if (!consulta.preparar(SELECT_INCIDENCIA + "WHERE Id_Incidencias = ?")) {
+    if (!consulta.preparar(SELECT_INCIDENCIA + "WHERE i.Id_Incidencias = ?")) {
         ultimoError = consulta.getUltimoError();
         return false;
     }
@@ -167,7 +175,7 @@ vector<IncidenciaDTO> IncidenciaRepository::listarPorEstado(const string& estado
 
     Sentencia consulta(conexion);
 
-    if (!consulta.preparar(SELECT_INCIDENCIA + "WHERE Estado = ? ORDER BY Id_Incidencias")) {
+    if (!consulta.preparar(SELECT_INCIDENCIA + "WHERE i.Estado = ? ORDER BY i.Id_Incidencias")) {
         ultimoError = consulta.getUltimoError();
         return incidencias;
     }

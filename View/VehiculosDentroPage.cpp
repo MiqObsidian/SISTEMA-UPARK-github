@@ -109,9 +109,12 @@ VehiculosDentroPage::VehiculosDentroPage(QWidget* parent) : QWidget(parent) {
 }
 
 void VehiculosDentroPage::setZonas(const QStringList& zonas) {
+    const QString zonaSeleccionada = cmbZona->currentData().toString();
     cmbZona->clear();
     cmbZona->addItem("Todas las zonas", QString());
     for (const auto& z : zonas) cmbZona->addItem(z, z);
+    const int indiceZona = cmbZona->findData(zonaSeleccionada);
+    cmbZona->setCurrentIndex(indiceZona < 0 ? 0 : indiceZona);
     lblDistribucion->setText(zonas.isEmpty() ? QString() : "Distribuidos en " + zonas.join(", ") + ".");
 }
 

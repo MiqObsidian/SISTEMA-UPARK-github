@@ -97,11 +97,10 @@ QPushButton#btnCajon[estado="ocupado"] { background: #E7EFFC; border-color: #175
 QPushButton#btnCajon[estado="reservado"] { background: #E8ECF2; border-color: #AAB4C3; color: #758296; }
 QPushButton#btnCajon[estado="fuera"] { background: #E8ECF2; border: 1px dashed #758296; color: #758296; }
 QPushButton#btnCajon:hover { border-width: 2px; }
-QPushButton#btnCajon:checked { background: #FFE76A; border-color: #C9AE1E; color: #101D59; }
+QPushButton#btnCajon:checked { border-width: 3px; }
 #lblLeyenda { font-size: 12px; }
 #lblLeyenda[tono="verde"] { color: #237A4E; }
 #lblLeyenda[tono="azul"] { color: #1751A6; }
-#lblLeyenda[tono="amarillo"] { color: #A58B00; }
 #lblLeyenda[tono="gris"] { color: #758296; }
 #resumenSeleccion { background: #FFE76A; border-radius: 10px; }
 #lblResumenTitulo { color: #101D59; font-size: 12px; }

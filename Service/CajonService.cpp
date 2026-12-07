@@ -41,7 +41,14 @@ ResultadoDTO CajonService::listarPorEstado(const string& estado, vector<CajonDTO
     return resultado(true, "Cajones encontrados: " + to_string(lista.size()) + ".");
 }
 
-ResultadoDTO CajonService::listarZonas(vector<string>& zonas) {
+ResultadoDTO CajonService::listarTodos(vector<CajonDTO>& lista) {
+    lista = cajones.listarTodos();
+    if (lista.empty() && !cajones.getUltimoError().empty())
+        return resultado(false, limpiarError(cajones.getUltimoError()));
+    return resultado(true, "Cajones encontrados: " + to_string(lista.size()) + ".");
+}
+
+ResultadoDTO CajonService::listarZonas(vector<ZonaDTO>& zonas) {
     zonas = cajones.listarZonas();
     if (zonas.empty() && !cajones.getUltimoError().empty())
         return resultado(false, limpiarError(cajones.getUltimoError()));

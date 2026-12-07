@@ -6,6 +6,7 @@
 
 #include "../DTO/ResultadoDTO.h"
 #include "../DTO/CajonDTO.h"
+#include "../DTO/ZonaDTO.h"
 #include "../Repository/CajonRepository.h"
 
 using std::string;
@@ -25,8 +26,11 @@ public:
     // Listar cajones por estado: Libre, Ocupado o Deshabilitado
     ResultadoDTO listarPorEstado(const string& estado, vector<CajonDTO>& lista);
 
-    // Listar zonas disponibles en la base de datos
-    ResultadoDTO listarZonas(vector<string>& zonas);
+    // Listar todos los cajones, sin filtrar por estado
+    ResultadoDTO listarTodos(vector<CajonDTO>& lista);
+
+    // Listar zonas y su capacidad configurada
+    ResultadoDTO listarZonas(vector<ZonaDTO>& zonas);
 
     // Agregar un cajón con numeración automática dentro de una zona
     ResultadoDTO agregar(const string& zona, const string& seccion, int fila, int idAdmin);

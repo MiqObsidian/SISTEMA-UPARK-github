@@ -1,7 +1,6 @@
 #pragma once
 // Datos que viajan entre la View y los Controllers. Sin SQL ni lógica de negocio.
 #include <QDate>
-#include <QDateTime>
 #include <QString>
 #include <QVector>
 
@@ -93,7 +92,10 @@ struct IncidenciaFila {
     QString tipo, descripcion, beneficiario, vehiculo, fechaHora, estado;
 };
 
+struct IncidenciaEstancia {
+    QString folio, placa, beneficiario;
+};
+
 struct IncidenciaForm {
-    QString tipo, beneficiario, vehiculo, descripcion, estado;
-    QDateTime fechaHora;
+    QString tipo, idRegistro, descripcion;
 };

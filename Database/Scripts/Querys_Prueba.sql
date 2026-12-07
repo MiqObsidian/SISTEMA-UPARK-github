@@ -1,4 +1,3 @@
-use Proyecto_POO_A;
 use Proyecto_UPark;
 
 -- 1. Cuentas del personal (ids 1 y 2 = administradores, ids 3 y 4 = operadores)
@@ -147,3 +146,169 @@ order by "Numero Cajon" asc;
 
 select * from Vista_Estancias_Activas
 where "Minutos Transcurridos" >= 480; -- alerta si supera 8 horas (480 min) segun RF-10
+
+-------------------------------------------------------------------------------------------------------------------------
+
+
+SELECT r.Id_Registro, r.FechaHora_Entrada,
+       z.Nombre_Zona,
+       cp.nombre + ' ' + cp.apellido AS Operador,
+       o.Turno
+FROM Registros r
+LEFT JOIN Operador o ON r.Operador_Id = o.Id_Operador
+LEFT JOIN CuentaPerfil cp ON o.Id_Operador = cp.id_cuenta
+LEFT JOIN Beneficiario b ON r.Beneficiario_Id = b.Id_Beneficiario
+LEFT JOIN Cajones c ON b.Cajon_Id = c.Id_Cajon
+LEFT JOIN Zonas z ON c.Zona_Id = z.Id_Zona
+WHERE CAST(r.FechaHora_Entrada AS DATE) = '2026-12-07'
+  AND z.Nombre_Zona = 'Pesados'
+  AND LTRIM(RTRIM(ISNULL(cp.nombre, '') + ' ' + ISNULL(cp.apellido, ''))) = 'Luis Perez'
+  AND o.Turno = 'Matutino';
+
+
+
+  ---------------------------------------------------------------------------------------------------------------------
+
+
+GO
+
+-- 1. Asegurar que exista un Administrador de referencia
+DECLARE @AdminId INT = (SELECT TOP 1 Id_Admin FROM Administradores ORDER BY Id_Admin ASC);
+
+IF @AdminId IS NULL
+BEGIN
+    INSERT INTO CuentaPerfil (estado, fecha_creacion, correo, Usuario, Contrasena_Hash, telefono, nombre, apellido, tipo_cuenta)
+    VALUES ('Activo', '2026-12-07', 'admin.ref@ipn.mx', 'admin_ref', 'hash_de_prueba', '5511000011', 'Admin', 'Sistema', 'Admin');
+
+    SET @AdminId = SCOPE_IDENTITY();
+    INSERT INTO Administradores (Id_Admin, Nivel_Acceso) VALUES (@AdminId, 'Total');
+END
+
+-- 2. Asegurar que exista el Operador 'Luis Perez' con Turno = 'Matutino'
+DECLARE @OperadorId INT = (
+    SELECT TOP 1 o.Id_Operador
+    FROM Operador o
+    INNER JOIN CuentaPerfil cp ON o.Id_Operador = cp.id_cuenta
+    WHERE LTRIM(RTRIM(ISNULL(cp.nombre, '') + ' ' + ISNULL(cp.apellido, ''))) = 'Luis Perez'
+);
+
+IF @OperadorId IS NULL
+BEGIN
+    -- Buscar si existe en CuentaPerfil pero no en Operador
+    SET @OperadorId = (
+        SELECT TOP 1 id_cuenta
+        FROM CuentaPerfil
+        WHERE LTRIM(RTRIM(ISNULL(nombre, '') + ' ' + ISNULL(apellido, ''))) = 'Luis Perez'
+    );
+
+    IF @OperadorId IS NULL
+    BEGIN
+        INSERT INTO CuentaPerfil (estado, fecha_creacion, correo, Usuario, Contrasena_Hash, telefono, nombre, apellido, tipo_cuenta)
+        VALUES ('Activo', '2026-12-07', 'lperez.op@ipn.mx', 'lperez_op', 'hash_de_prueba', '5522222222', 'Luis', 'Perez', 'Operador');
+
+        SET @OperadorId = SCOPE_IDENTITY();
+    END
+
+    INSERT INTO Operador (Id_Operador, Estacionamiento, Turno)
+    VALUES (@OperadorId, 'Pesados', 'Matutino');
+END
+ELSE
+BEGIN
+    UPDATE Operador
+    SET Turno = 'Matutino'
+    WHERE Id_Operador = @OperadorId AND (Turno IS NULL OR Turno <> 'Matutino');
+END
+
+-- 3. Asegurar que exista la Zona 'Pesados'
+DECLARE @ZonaId INT = (SELECT TOP 1 Id_Zona FROM Zonas WHERE Nombre_Zona = 'Pesados');
+
+IF @ZonaId IS NULL
+BEGIN
+    INSERT INTO Zonas (Nombre_Zona, Capacidad_Total)
+    VALUES ('Pesados', 180);
+
+    SET @ZonaId = SCOPE_IDENTITY();
+END
+
+-- 4. Buscar un Beneficiario que ya tenga cajón asignado en 'Pesados' (o crear uno nuevo)
+DECLARE @BeneficiarioId INT = (
+    SELECT TOP 1 b.Id_Beneficiario
+    FROM Beneficiario b
+    INNER JOIN Cajones c ON b.Cajon_Id = c.Id_Cajon
+    WHERE c.Zona_Id = @ZonaId
+);
+
+IF @BeneficiarioId IS NULL
+BEGIN
+    -- Buscar o crear un cajón libre en 'Pesados'
+    DECLARE @CajonId INT = (
+        SELECT TOP 1 c.Id_Cajon
+        FROM Cajones c
+        WHERE c.Zona_Id = @ZonaId
+          AND NOT EXISTS (SELECT 1 FROM Beneficiario b WHERE b.Cajon_Id = c.Id_Cajon)
+    );
+
+    IF @CajonId IS NULL
+    BEGIN
+        INSERT INTO Cajones (Num_cajon, Estado, Zona_Id, Admin_Id)
+        VALUES (199, 'Ocupado', @ZonaId, @AdminId);
+
+        SET @CajonId = SCOPE_IDENTITY();
+    END
+
+    INSERT INTO CuentaPerfil (estado, fecha_creacion, correo, Usuario, Contrasena_Hash, telefono, nombre, apellido, tipo_cuenta)
+    VALUES ('Activo', '2026-12-07', 'dmorales.est@alumno.ipn.mx', 'dmorales26', 'hash_de_prueba', '5588990011', 'Daniel', 'Morales', 'Estudiante');
+
+    SET @BeneficiarioId = SCOPE_IDENTITY();
+
+    INSERT INTO Beneficiario (Id_Beneficiario, Periodo, Periodo_Inicio, Periodo_Fin, Tipo_Beneficiario, Cajon_Id)
+    VALUES (@BeneficiarioId, '2026-2', '2026-08-10', '2027-01-31', 'Estudiante', @CajonId);
+
+    INSERT INTO Estudiante (Id_Beneficiario, Num_Boleta)
+    VALUES (@BeneficiarioId, '2026640999');
+END
+
+-- 5. Buscar o crear un Vehículo activo para ese Beneficiario
+DECLARE @VehiculoId INT = (
+    SELECT TOP 1 Id_Vehiculo
+    FROM Vehiculo
+    WHERE Beneficiario_Id = @BeneficiarioId AND Estatus = 1
+);
+
+IF @VehiculoId IS NULL
+BEGIN
+    INSERT INTO Vehiculo (Placas, Beneficiario_Id, Fabricante, Modelo, Color, Tipo, Estatus)
+    VALUES ('UPK1207', @BeneficiarioId, 'Nissan', 'Sentra', 'Blanco', 'Sedan', 1);
+
+    SET @VehiculoId = SCOPE_IDENTITY();
+END
+
+-- 6. Insertar el Registro del '2026-12-07' si aún no existe uno con esos criterios
+IF NOT EXISTS (
+    SELECT 1
+    FROM Registros r
+    WHERE CAST(r.FechaHora_Entrada AS DATE) = '2026-12-07'
+      AND r.Beneficiario_Id = @BeneficiarioId
+      AND r.Operador_Id = @OperadorId
+)
+BEGIN
+    INSERT INTO Registros (FechaHora_Entrada, FechaHora_Salida, Solicitud_Salida, Beneficiario_Id, Operador_Id, Vehiculo_Id)
+    VALUES ('2026-12-07 08:15:00', NULL, 0, @BeneficiarioId, @OperadorId, @VehiculoId);
+END
+GO
+
+-- 7. Ejecutar tu consulta para comprobar el resultado
+SELECT r.Id_Registro, r.FechaHora_Entrada,
+       z.Nombre_Zona,
+       cp.nombre + ' ' + cp.apellido AS Operador,
+       o.Turno
+FROM Registros r
+LEFT JOIN Operador o ON r.Operador_Id = o.Id_Operador
+LEFT JOIN CuentaPerfil cp ON o.Id_Operador = cp.id_cuenta
+LEFT JOIN Beneficiario b ON r.Beneficiario_Id = b.Id_Beneficiario
+LEFT JOIN Cajones c ON b.Cajon_Id = c.Id_Cajon
+LEFT JOIN Zonas z ON c.Zona_Id = z.Id_Zona
+WHERE CAST(r.FechaHora_Entrada AS DATE) = '2026-12-07'
+  AND z.Nombre_Zona = 'Pesados'
+  AND LTRIM(RTRIM(ISNULL(cp.nombre, '') + ' ' + ISNULL(cp.apellido, ''))) = 'Luis Perez'
+  AND o.Turno = 'Matutino';

@@ -11,6 +11,7 @@
 #include "LoginWindow.h"
 #include "OperadorWindow.h"
 #include "Controller/Aplicacion.h"
+#include "Presenter/AltasBajasPresenter.h"
 #include "Presenter/DashboardPresenter.h"
 #include "Presenter/HistorialPresenter.h"
 #include "Presenter/MapaPresenter.h"
@@ -132,6 +133,14 @@ int main(int argc, char* argv[]) {
             login.mostrarAviso("Tu sesión finalizó tras 15 minutos de inactividad. Inicia sesión nuevamente.", "info");
     };
 
+    QObject::connect(&login, &LoginWindow::solicitarSalidaRequested, &app,
+                     [&backend, &login](const QString& identificador) {
+        const ResultadoDTO resultado = backend.acceso().solicitarSalida(
+            identificador.toLocal8Bit().toStdString());
+        login.mostrarAviso(QString::fromLocal8Bit(resultado.mensaje.c_str()),
+                           resultado.exito ? "info" : "validacion");
+    });
+
     QObject::connect(&login, &LoginWindow::loginRequested, &app,
                      [&](const QString& usuario, const QString& contrasena) {
         const ResultadoLogin r = iniciarSesion(backend, usuario, contrasena);
@@ -148,11 +157,12 @@ int main(int argc, char* argv[]) {
             auto* ventana = new AdminWindow;
             conectarDashboard(backend, ventana->dashboard());
             conectarHistorial(backend, ventana->historial());
+            conectarAltasBajas(backend, ventana, ventana->altasBajas());
             conectarMapa(backend, ventana, ventana->zonas(), true);
             principal.reset(ventana);
         } else {
             auto* ventana = new OperadorWindow;
-            conectarDashboard(backend, ventana->dashboard());
+            ventana->conectarBackend(backend);
             conectarMapa(backend, ventana, ventana->mapa(), false);
             principal.reset(ventana);
         }

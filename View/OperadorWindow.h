@@ -28,6 +28,6 @@ private:
     RegistrarSalidaPage* paginaSalida;
     ZonasPage* paginaMapa;
     IncidenciasPage* paginaIncidencias;
-    int idxDashboard = 0, idxEntrada = 1, idxDentro = 2, idxSalida = 3, idxMapa = 4;
+    int idxDashboard = 0, idxEntrada = 1, idxDentro = 2, idxSalida = 3, idxMapa = 4, idxIncidencias = 5;
     int paginaEstancias_ = 1;
 };
