@@ -1,5 +1,6 @@
 #pragma once
 #include <QWidget>
+#include <QPixmap>
 class QLabel;
 class QLineEdit;
 class QPushButton;
@@ -21,6 +22,10 @@ signals:
     void loginRequested(const QString& usuario, const QString& contrasena);
     void solicitarSalidaRequested(const QString& identificador);
 
+protected:
+    void paintEvent(QPaintEvent* evento) override;
+    QPixmap fondo;
+    
 private:
     void intentar();
     QLineEdit* txtUsuario;

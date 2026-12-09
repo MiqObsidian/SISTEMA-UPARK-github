@@ -199,7 +199,7 @@ QPushButton#modalCerrar:hover { color: #091955; }
 #lblTituloLogin { color: #091955; font-size: 30px; font-weight: 600; }
 #lblSubtituloLogin { color: #59657C; font-size: 14px; }
 #lblCampoLogin { color: #1E1E1E; font-size: 14px; font-weight: 500; }
-#lblPieLogin { color: #091955; font-size: 12px; }
+#lblPieLogin { color: #FFFFFF; font-size: 12px; font-weight: 500; }
 #lblLogoLogin { color: #091955; font-size: 34px; font-weight: bold; }
 #txtUsuario, #txtContrasena { background: #FFFFFF; border: 1px solid #CBD3E1; border-radius: 8px; padding: 12px 16px; font-size: 16px; }
 #txtUsuario:focus, #txtContrasena:focus { border: 2px solid #1A8F65; }
@@ -211,3 +211,15 @@ QPushButton#btnMostrarContrasena:hover { background: #EEF2F8; border-radius: 20p
 #avisoLogin[tipo="info"] { background: #EEF2F8; font-size: 13px; font-weight: 400; }
 QPushButton#btnIniciarSesion { border-radius: 24px; }
 QComboBox[campo="true"]::down-arrow, QDateEdit[campo="true"]::down-arrow { image: url(:/img/icon_desplegar.png); width: 20px; height: 20px; }
+
+/* ---------- Pantalla de bienvenida ---------- */
+#logoBienvenida { background: #DCE1EE; border-radius: 29px; }
+#cajaBienvenida { background: rgba(9, 25, 85, 117); border-radius: 29px; }
+#lblTituloBienvenida { color: #DCE1EE; background: transparent; }
+#lblTextoBienvenida { color: #D9F2DE; background: transparent; }
+#tarjetaBienvIniciar { background: #1A8F65; border-radius: 32px; }
+#tarjetaBienvRegistro { background: #13004B; border-radius: 32px; }
+#lblTarjetaBienv { color: #D9F2DE; background: transparent; }
+QPushButton#btnBienvenida { background: #FDE96B; color: #13004B; border: none; border-radius: 34px; padding: 0; }
+QPushButton#btnBienvenida:hover { background: #FFF08A; }
+QPushButton#btnBienvenida:pressed { background: #F2D94F; }
