@@ -32,6 +32,8 @@ public:
 
     // Insertar un beneficiario (Estudiante o Docente). Devuelve el id generado.
     bool insertar(const BeneficiarioDTO& beneficiario, int& idGenerado);
+    bool insertar(const BeneficiarioDTO& beneficiario, const string& usuario,
+                  const string& contrasenaHash, int& idGenerado);
 
     // Actualizar datos basicos de un beneficiario existente (por idBeneficiario).
     bool actualizar(const BeneficiarioDTO& beneficiario);

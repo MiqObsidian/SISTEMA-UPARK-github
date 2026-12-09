@@ -23,13 +23,6 @@ class CuentaPerfil {
 
     virtual ~CuentaPerfil()= default;
 
-    //METODOS DE LA CLASE
-    void iniciarSesion();
-    void cerrarSesion();
-    void verificarPermisos();
-    void actualizarEstado();
-    void cambiarContrasena();
-
 };
 
 #endif

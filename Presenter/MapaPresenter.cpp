@@ -31,6 +31,15 @@ struct Ubicacion {
     int fila = 1;
 };
 
+QString seccionPorIndice(int indice) {
+    QString seccion;
+    while (indice >= 0) {
+        seccion.prepend(QChar('A' + indice % 26));
+        indice = indice / 26 - 1;
+    }
+    return seccion;
+}
+
 bool pedirUbicacion(QWidget* padre, const QString& titulo, const QString& textoAceptar,
                     const QString& seccionActual, int filaActual, Ubicacion& ubicacion) {
     QDialog dialogo(padre);
@@ -131,10 +140,12 @@ bool convertirEstado(const std::string& estado, EstadoCajon& resultado) {
     return true;
 }
 
-void mostrarZona(ZonasPage* pagina, const QMap<QString, std::vector<CajonDTO>>& porZona) {
+void mostrarZona(ZonasPage* pagina, const QMap<QString, std::vector<CajonDTO>>& porZona,
+                 const QMap<QString, int>& capacidadesPorZona) {
     QVector<CajonView> vista;
     const QString zona = pagina->zonaSeleccionada();
     const auto cajones = porZona.value(zona);
+    QMap<QString, QMap<int, int>> cajonesPorUbicacion;
     vista.reserve(static_cast<int>(cajones.size()));
     for (int i = 0; i < static_cast<int>(cajones.size()); ++i) {
         const CajonDTO& cajon = cajones[static_cast<size_t>(i)];
@@ -164,6 +175,25 @@ void mostrarZona(ZonasPage* pagina, const QMap<QString, std::vector<CajonDTO>>& 
             .trimmed();
         item.placa = aTexto(cajon.placaVehiculo);
         vista.append(item);
+        ++cajonesPorUbicacion[seccion][cajon.fila];
+    }
+
+    int espaciosSinRegistrar = capacidadesPorZona.value(zona, -1) - vista.size();
+    int indiceSeccion = 0;
+    while (espaciosSinRegistrar > 0) {
+        const QString seccion = seccionPorIndice(indiceSeccion++);
+        for (int fila = 1; fila <= 2 && espaciosSinRegistrar > 0; ++fila) {
+            const int registrados = cajonesPorUbicacion.value(seccion).value(fila);
+            for (int i = registrados; i < 23 && espaciosSinRegistrar > 0; ++i) {
+                CajonView espacio;
+                espacio.numero = "—";
+                espacio.seccion = seccion;
+                espacio.fila = fila;
+                espacio.registrado = false;
+                vista.append(espacio);
+                --espaciosSinRegistrar;
+            }
+        }
     }
     pagina->setCajones(zona, vista);
 }
@@ -181,7 +211,7 @@ void actualizarMapa(Aplicacion& backend, BaseWindow* ventana, ZonasPage* pagina,
     pagina->setZonas(zonas);
     for (auto it = capacidadesPorZona.cbegin(); it != capacidadesPorZona.cend(); ++it)
         pagina->setCapacidadZona(it.key(), it.value());
-    mostrarZona(pagina, porZona);
+    mostrarZona(pagina, porZona, capacidadesPorZona);
 }
 
 }
@@ -196,8 +226,8 @@ void conectarMapa(Aplicacion& backend, BaseWindow* ventana, ZonasPage* pagina,
         actualizarMapa(backend, ventana, pagina, *cajonesPorZona, *capacidadesPorZona);
     };
     QObject::connect(pagina, &ZonasPage::zonaCambiada, pagina,
-                     [pagina, cajonesPorZona](const QString&) {
-        mostrarZona(pagina, *cajonesPorZona);
+                     [pagina, cajonesPorZona, capacidadesPorZona](const QString&) {
+        mostrarZona(pagina, *cajonesPorZona, *capacidadesPorZona);
     });
 
     if (permiteEditar) {

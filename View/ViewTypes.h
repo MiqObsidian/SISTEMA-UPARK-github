@@ -37,6 +37,7 @@ struct CajonView {
     QString seccion = "A";
     int fila = 1;
     EstadoCajon estado = EstadoCajon::Disponible;
+    bool registrado = true;
     QString tipo, vehiculo, placa;
 };
 

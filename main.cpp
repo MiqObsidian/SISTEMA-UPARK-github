@@ -8,8 +8,10 @@
 
 #include "AdminWindow.h"
 #include "BeneficiarioWindow.h"
+#include "BienvenidaWindow.h"
 #include "LoginWindow.h"
 #include "OperadorWindow.h"
+#include "RegistroBeneficiarioWindow.h"
 #include "Controller/Aplicacion.h"
 #include "Presenter/AltasBajasPresenter.h"
 #include "Presenter/DashboardPresenter.h"
@@ -99,7 +101,9 @@ int main(int argc, char* argv[]) {
     if (args.size() > 2 && args.at(1) == "--vista") {
         std::unique_ptr<QWidget> w;
         const QString v = args.at(2);
-        if (v == "login") w.reset(new LoginWindow);
+        if (v == "bienvenida") w.reset(new BienvenidaWindow);
+        else if (v == "registro") w.reset(new RegistroBeneficiarioWindow);
+        else if (v == "login") w.reset(new LoginWindow);
         else if (v == "admin") { auto* a = new AdminWindow; a->setNombreUsuario("Administrador (vista)"); w.reset(a); }
         else if (v == "operador") { auto* o = new OperadorWindow; o->setNombreUsuario("Operador (vista)"); w.reset(o); }
         else { auto* b = new BeneficiarioWindow; b->setNombreUsuario("Beneficiario (vista)"); w.reset(b); }
@@ -118,9 +122,11 @@ int main(int argc, char* argv[]) {
         return 1;
     }
 
+    BienvenidaWindow bienvenida;
     LoginWindow login;
     Inactividad inactividad;
     std::unique_ptr<BaseWindow> principal;
+    bool registroSolicitado = false;
 
     auto volverAlLogin = [&](bool porInactividad) {
         inactividad.detener();
@@ -141,6 +147,20 @@ int main(int argc, char* argv[]) {
                            resultado.exito ? "info" : "validacion");
     });
 
+    QObject::connect(&bienvenida, &BienvenidaWindow::iniciarSesionRequested, &app, [&] {
+        registroSolicitado = false;
+        bienvenida.hide();
+        login.limpiarCampos();
+        login.show();
+    });
+    QObject::connect(&bienvenida, &BienvenidaWindow::registrarseRequested, &app, [&] {
+        registroSolicitado = true;
+        bienvenida.hide();
+        login.limpiarCampos();
+        login.mostrarAviso("Inicia sesión con una cuenta de administrador para registrar beneficiarios.", "info");
+        login.show();
+    });
+
     QObject::connect(&login, &LoginWindow::loginRequested, &app,
                      [&](const QString& usuario, const QString& contrasena) {
         const ResultadoLogin r = iniciarSesion(backend, usuario, contrasena);
@@ -153,12 +173,20 @@ int main(int argc, char* argv[]) {
             else login.mostrarAviso(r.aviso);
             return;
         }
+        if (registroSolicitado && r.rol != "Administrador") {
+            cerrarSesionBackend(backend);
+            registroSolicitado = false;
+            login.mostrarAviso("Solo un administrador puede registrar beneficiarios.");
+            return;
+        }
         if (r.rol == "Administrador") {
             auto* ventana = new AdminWindow;
+            ventana->conectarRegistroBeneficiario(backend);
             conectarDashboard(backend, ventana->dashboard());
             conectarHistorial(backend, ventana->historial());
             conectarAltasBajas(backend, ventana, ventana->altasBajas());
             conectarMapa(backend, ventana, ventana->zonas(), true);
+            if (registroSolicitado) ventana->mostrarRegistroBeneficiario();
             principal.reset(ventana);
         } else {
             auto* ventana = new OperadorWindow;
@@ -171,12 +199,13 @@ int main(int argc, char* argv[]) {
                          [&] { volverAlLogin(false); }, Qt::QueuedConnection);
         login.hide();
         login.limpiarCampos();
+        registroSolicitado = false;
         principal->show();
         inactividad.iniciar();
     });
     QObject::connect(&inactividad, &Inactividad::expirada, &app, [&] { volverAlLogin(true); });
 
-    login.show();
+    bienvenida.show();
     return app.exec();
 }
 

@@ -1,5 +1,6 @@
 #include "BeneficiarioService.h"
 #include "ServiceUtil.h"
+#include "PasswordHasher.h"
 
 #include <cctype>
 
@@ -98,11 +99,21 @@ string BeneficiarioService::validarPeriodo(const string& periodo, const string& 
 
 // Alta de un beneficiario
 ResultadoDTO BeneficiarioService::registrar(BeneficiarioDTO datos) {
+    return registrarInterno(datos, "", false);
+}
 
+ResultadoDTO BeneficiarioService::registrar(BeneficiarioDTO datos, const string& contrasena) {
+    return registrarInterno(datos, contrasena, true);
+}
+
+ResultadoDTO BeneficiarioService::registrarInterno(BeneficiarioDTO datos, const string& contrasena,
+                                                    bool requiereContrasena) {
     normalizar(datos);
 
     string error = validarPersona(datos);
-    if (error.empty()) {
+    const bool tienePeriodo = !datos.periodoAutorizacion.empty() ||
+                              !datos.periodoInicio.empty() || !datos.periodoFin.empty();
+    if (error.empty() && tienePeriodo) {
         error = validarPeriodo(datos.periodoAutorizacion, datos.periodoInicio, datos.periodoFin);
     }
     if (!error.empty()) {
@@ -115,11 +126,23 @@ ResultadoDTO BeneficiarioService::registrar(BeneficiarioDTO datos) {
     if (datos.identificadorInstitucional.empty() || datos.identificadorInstitucional.size() > 20) {
         return resultado(false, "La boleta o numero de empleado es obligatorio (maximo 20 caracteres).");
     }
-    if (!soloDigitos(datos.cajonAsignado) || datos.cajonAsignado.size() > 9) {
+    const bool tieneCajon = !datos.cajonAsignado.empty() || !datos.areaEstacionamiento.empty();
+    if (tieneCajon && (!soloDigitos(datos.cajonAsignado) || datos.cajonAsignado.size() > 9)) {
         return resultado(false, "El numero de cajon no es valido.");
     }
-    if (datos.areaEstacionamiento.empty()) {
+    if (tieneCajon && datos.areaEstacionamiento.empty()) {
         return resultado(false, "La zona del cajon es obligatoria.");
+    }
+    if (requiereContrasena && contrasena.size() != 8) {
+        return resultado(false, "La contrasena debe tener exactamente 8 caracteres.");
+    }
+
+    string hashContrasena;
+    if (requiereContrasena) {
+        hashContrasena = PasswordHasher::hashear(contrasena);
+        if (hashContrasena.empty()) {
+            return resultado(false, "No se pudo generar el hash de la contrasena.");
+        }
     }
 
     // Que no exista ya un beneficiario con ese identificador
@@ -132,8 +155,8 @@ ResultadoDTO BeneficiarioService::registrar(BeneficiarioDTO datos) {
     }
 
     int id = 0;
-    if (!beneficiarios.insertar(datos, id)) {
-        // Cajon_Id es UNIQUE: si el identificador no existia, la causa es el cajon
+    if (!beneficiarios.insertar(datos, datos.identificadorInstitucional, hashContrasena, id)) {
+        // El índice filtrado reserva los cajones asignados sin limitar perfiles pendientes.
         if (contiene(beneficiarios.getUltimoError(), "duplicate key")) {
             return resultado(false, "El cajon indicado ya esta asignado a otro beneficiario.");
         }

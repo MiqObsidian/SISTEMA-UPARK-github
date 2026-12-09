@@ -75,6 +75,11 @@ RegistroBeneficiarioWindow::RegistroBeneficiarioWindow(QWidget* parent) : QWidge
     txtIdentificador = campo(this);
     txtCorreo = campo(this);
     txtContrasena = campo(this, true);
+    txtNombre->setMaxLength(50);
+    txtApellido->setMaxLength(50);
+    txtIdentificador->setMaxLength(20);
+    txtCorreo->setMaxLength(50);
+    txtContrasena->setMaxLength(8);
 
     cmbRol = new QComboBox(this);
     cmbRol->setObjectName("campoRol");
@@ -130,6 +135,10 @@ void RegistroBeneficiarioWindow::intentar() {
     if (nombre.isEmpty() || apellido.isEmpty() || cmbRol->currentIndex() < 0 || id.isEmpty() || correo.isEmpty() ||
         txtContrasena->text().isEmpty()) {
         mostrarAviso("Completa todos los campos para continuar.");
+        return;
+    }
+    if (txtContrasena->text().size() != 8) {
+        mostrarAviso("La contraseña debe tener exactamente 8 caracteres.");
         return;
     }
     mostrarAviso(QString());

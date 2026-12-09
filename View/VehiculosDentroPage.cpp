@@ -122,8 +122,9 @@ FiltrosEstancias VehiculosDentroPage::filtros() const {
     return {txtPlaca->text().trimmed(), txtFolio->text().trimmed(), cmbZona->currentData().toString(), dateFecha->date()};
 }
 
-void VehiculosDentroPage::setEstancias(const QVector<EstanciaFila>& filas, int total, int desde) {
-    lblTotal->setText(QString::number(total));
+void VehiculosDentroPage::setEstancias(const QVector<EstanciaFila>& filas, int total, int desde,
+                                        int totalActivas) {
+    lblTotal->setText(QString::number(totalActivas < 0 ? total : totalActivas));
     tabla->setRowCount(filas.size());
     for (int f = 0; f < filas.size(); ++f) {
         const auto& e = filas[f];

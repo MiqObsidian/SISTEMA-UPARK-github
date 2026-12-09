@@ -20,8 +20,6 @@ public:
     // Constructor
     Incidencia(int id_incidencia, const string& tipo_incidencia, const string& descripcion, const string& estado, time_t fecha_creacion, int idRegistro, int idOperador);
 
-    // Métodos del diagrama
-    void registrarIncidencia();
     void consultarIncidencia() const;
     void actualizarEstado(const string& nuevoEstado);
     

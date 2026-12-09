@@ -52,11 +52,15 @@ CREATE TABLE Beneficiario(
     Periodo_Inicio DATE,
     Periodo_Fin DATE,
     Tipo_Beneficiario VARCHAR(20),
-    Cajon_Id INT NOT NULL UNIQUE,
+    Cajon_Id INT NULL,
 
     FOREIGN KEY (Id_Beneficiario) REFERENCES CuentaPerfil(id_cuenta),
     FOREIGN KEY (Cajon_Id) REFERENCES Cajones(Id_Cajon)
 );
+
+CREATE UNIQUE INDEX UX_Beneficiario_Cajon_Id_NotNull
+    ON Beneficiario(Cajon_Id)
+    WHERE Cajon_Id IS NOT NULL;
 
 CREATE TABLE Estudiante (
     Id_Beneficiario INT PRIMARY KEY,
@@ -173,7 +177,9 @@ left join DocenteProfesor d on b.Id_Beneficiario = d.Id_Beneficiario;
 
 select Id_Beneficiario, Periodo, Periodo_Inicio, Periodo_Fin from Beneficiario;
 
-update Beneficiario set Periodo_Inicio = '2026-08-01', Periodo_Fin = '2027-07-31';
+update Beneficiario
+set Periodo_Inicio = '2026-08-01', Periodo_Fin = '2027-07-31'
+where Id_Beneficiario IN (3, 4);
 
 
 insert into Cajones (Num_cajon, Estado, Zona_Id, Admin_Id) values (3, 'Libre', 1, 1);
@@ -183,23 +189,32 @@ insert into Cajones (Num_cajon, Estado, Zona_Id, Admin_Id) values (5, 'Deshabili
 
 use Proyecto_UPark;
 
--- 1. Verificar: no debe haber beneficiarios sin fechas (el resultado debe estar vacio)
-select Id_Beneficiario, Periodo, Periodo_Inicio, Periodo_Fin
-from Beneficiario
-where Periodo_Inicio is null or Periodo_Fin is null;
+-- Los beneficiarios pueden quedar pendientes de periodo y cajon.
+DECLARE @uniqueCajon SYSNAME;
+SELECT TOP 1 @uniqueCajon = kc.name
+FROM sys.key_constraints kc
+JOIN sys.index_columns ic
+  ON ic.object_id = kc.parent_object_id AND ic.index_id = kc.unique_index_id
+JOIN sys.columns col
+  ON col.object_id = ic.object_id AND col.column_id = ic.column_id
+WHERE kc.parent_object_id = OBJECT_ID('dbo.Beneficiario')
+  AND kc.type = 'UQ' AND col.name = 'Cajon_Id';
 
-update Beneficiario
-set Periodo_Inicio = '2026-08-01', Periodo_Fin = '2027-07-31'
-where Periodo_Inicio is null or Periodo_Fin is null;
+IF @uniqueCajon IS NOT NULL
+    EXEC('ALTER TABLE dbo.Beneficiario DROP CONSTRAINT ' + QUOTENAME(@uniqueCajon));
 
--- 2. Cambiar a NOT NULL
-alter table Beneficiario alter column Periodo_Inicio date not null;
-alter table Beneficiario alter column Periodo_Fin date not null;
+ALTER TABLE Beneficiario ALTER COLUMN Periodo_Inicio DATE NULL;
+ALTER TABLE Beneficiario ALTER COLUMN Periodo_Fin DATE NULL;
+ALTER TABLE Beneficiario ALTER COLUMN Cajon_Id INT NULL;
 
--- 3. Verificar: las dos columnas deben decir NO
-select COLUMN_NAME, IS_NULLABLE
-from INFORMATION_SCHEMA.COLUMNS
-where TABLE_NAME = 'Beneficiario' and COLUMN_NAME in ('Periodo_Inicio', 'Periodo_Fin');
+IF NOT EXISTS (
+    SELECT 1 FROM sys.indexes
+    WHERE object_id = OBJECT_ID('dbo.Beneficiario')
+      AND name = 'UX_Beneficiario_Cajon_Id_NotNull'
+)
+    CREATE UNIQUE INDEX UX_Beneficiario_Cajon_Id_NotNull
+        ON dbo.Beneficiario(Cajon_Id)
+        WHERE Cajon_Id IS NOT NULL;
 
 ----------------------------------------------------------------------------------------------------------------------
 

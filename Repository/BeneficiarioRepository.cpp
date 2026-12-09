@@ -53,8 +53,8 @@ vector<BeneficiarioDTO> BeneficiarioRepository::obtenerTodos() {
         "cp.nombre, "
         "cp.apellido, "
         "b.Periodo, "
-        "CONVERT(VARCHAR(20), c.Num_cajon), "
-        "z.Nombre_Zona, "
+        "ISNULL(CONVERT(VARCHAR(20), c.Num_cajon), ''), "
+        "ISNULL(z.Nombre_Zona, ''), "
         "b.Tipo_Beneficiario, "
         "COALESCE(e.Num_Boleta, d.Num_Empleado, ''), "
         "CONVERT(VARCHAR(10), b.Periodo_Inicio, 120), "
@@ -62,7 +62,7 @@ vector<BeneficiarioDTO> BeneficiarioRepository::obtenerTodos() {
         "FROM Beneficiario b "
         "INNER JOIN CuentaPerfil cp "
         "ON b.Id_Beneficiario = cp.id_cuenta "
-        "INNER JOIN Cajones c "
+        "LEFT JOIN Cajones c "
         "ON b.Cajon_Id = c.Id_Cajon "
         "LEFT JOIN Zonas z "
         "ON c.Zona_Id = z.Id_Zona "
@@ -279,7 +279,7 @@ bool BeneficiarioRepository::buscarPorIdentificador(const string& identificador,
         "cp.nombre, "
         "cp.apellido, "
         "ISNULL(b.Periodo, ''), "
-        "CONVERT(VARCHAR(20), c.Num_cajon), "
+        "ISNULL(CONVERT(VARCHAR(20), c.Num_cajon), ''), "
         "ISNULL(z.Nombre_Zona, ''), "
         "ISNULL(b.Tipo_Beneficiario, ''), "
         "COALESCE(e.Num_Boleta, d.Num_Empleado, ''), "
@@ -287,7 +287,7 @@ bool BeneficiarioRepository::buscarPorIdentificador(const string& identificador,
         "ISNULL(CONVERT(VARCHAR(10), b.Periodo_Fin, 120), '') "
         "FROM Beneficiario b "
         "INNER JOIN CuentaPerfil cp ON b.Id_Beneficiario = cp.id_cuenta "
-        "INNER JOIN Cajones c ON b.Cajon_Id = c.Id_Cajon "
+        "LEFT JOIN Cajones c ON b.Cajon_Id = c.Id_Cajon "
         "LEFT JOIN Zonas z ON c.Zona_Id = z.Id_Zona "
         "LEFT JOIN Estudiante e ON b.Id_Beneficiario = e.Id_Beneficiario "
         "LEFT JOIN DocenteProfesor d ON b.Id_Beneficiario = d.Id_Beneficiario "
@@ -331,19 +331,16 @@ bool BeneficiarioRepository::buscarPorIdentificador(const string& identificador,
 
 // Insertar un beneficiario con su registro de Estudiante o DocenteProfesor
 bool BeneficiarioRepository::insertar(const BeneficiarioDTO& beneficiario, int& idGenerado) {
+    return insertar(beneficiario, beneficiario.identificadorInstitucional, "", idGenerado);
+}
+
+bool BeneficiarioRepository::insertar(const BeneficiarioDTO& beneficiario, const string& usuario,
+                                      const string& contrasenaHash, int& idGenerado) {
 
     ultimoError.clear();
 
     if (!conexion.estaConectado()) {
         ultimoError = "No existe una conexion activa con la base de datos.";
-        return false;
-    }
-
-    int numCajon = 0;
-    try {
-        numCajon = stoi(beneficiario.cajonAsignado);
-    } catch (...) {
-        ultimoError = "El numero de cajon no es valido.";
         return false;
     }
 
@@ -353,25 +350,69 @@ bool BeneficiarioRepository::insertar(const BeneficiarioDTO& beneficiario, int& 
 
     // Todo en una transaccion: si algo falla (XACT_ABORT), se revierte completo.
     // SET NOCOUNT ON evita resultados de "filas afectadas" antes del SELECT final.
+    // Sin fechas/cajon explicitos, asigna el periodo correspondiente y el primer cajon libre.
         const string sql =
         "SET NOCOUNT ON; "
         "SET XACT_ABORT ON; "
         "BEGIN TRAN; "
-        "DECLARE @cajon INT = (SELECT c.Id_Cajon FROM Cajones c "
-        "INNER JOIN Zonas z ON c.Zona_Id = z.Id_Zona "
-        "WHERE c.Num_cajon = ? AND z.Nombre_Zona = ?); "                         // 1, 2
-        "IF @cajon IS NULL THROW 50001, 'El cajon indicado no existe.', 1; "
-        "INSERT INTO CuentaPerfil (estado, fecha_creacion, correo, telefono, "
-        "nombre, apellido, tipo_cuenta) "
-        "VALUES (?, CAST(SYSDATETIME() AS DATE), ?, ?, ?, ?, ?); "               // 3 a 8
+        "DECLARE @numeroCajonTexto VARCHAR(20) = NULLIF(?, ''); "
+        "DECLARE @numCajon INT = TRY_CONVERT(INT, @numeroCajonTexto); "
+        "DECLARE @cajon INT = NULL; "
+        "IF @numeroCajonTexto IS NOT NULL AND @numCajon IS NULL "
+        "THROW 50001, 'El numero de cajon no es valido.', 1; "
+        "IF @numCajon IS NULL "
+        "BEGIN "
+        "SELECT TOP (1) @cajon = c.Id_Cajon FROM Cajones c WITH (UPDLOCK, HOLDLOCK) "
+        "WHERE c.Estado = 'Libre' "
+        "AND NOT EXISTS (SELECT 1 FROM Beneficiario b WITH (UPDLOCK, HOLDLOCK) "
+        "WHERE b.Cajon_Id = c.Id_Cajon) "
+        "ORDER BY c.Id_Cajon; "
+        "IF @cajon IS NULL THROW 50002, 'No hay cajones libres sin asignar.', 1; "
+        "END "
+        "ELSE "
+        "BEGIN "
+        "SELECT @cajon = c.Id_Cajon FROM Cajones c INNER JOIN Zonas z ON c.Zona_Id = z.Id_Zona "
+        "WHERE c.Num_cajon = @numCajon AND z.Nombre_Zona = ?; "
+        "IF @cajon IS NULL THROW 50003, 'El cajon indicado no existe.', 1; "
+        "END "
+        "DECLARE @periodoAlta VARCHAR(15) = NULLIF(?, ''); "
+        "DECLARE @inicioAlta DATE = TRY_CONVERT(DATE, NULLIF(?, ''), 23); "
+        "DECLARE @finAlta DATE = TRY_CONVERT(DATE, NULLIF(?, ''), 23); "
+        "IF @periodoAlta IS NULL AND @inicioAlta IS NULL AND @finAlta IS NULL "
+        "BEGIN "
+        "DECLARE @hoy DATE = CAST(GETDATE() AS DATE); "
+        "DECLARE @anio INT = YEAR(@hoy); "
+        "DECLARE @mes INT = MONTH(@hoy); "
+        "IF @mes >= 8 "
+        "BEGIN "
+        "SET @periodoAlta = CONCAT(@anio, '-2'); "
+        "SET @inicioAlta = DATEFROMPARTS(@anio, 8, 10); "
+        "SET @finAlta = DATEFROMPARTS(@anio + 1, 1, 31); "
+        "END "
+        "ELSE IF @mes >= 2 "
+        "BEGIN "
+        "SET @periodoAlta = CONCAT(@anio, '-1'); "
+        "SET @inicioAlta = DATEFROMPARTS(@anio, 2, 1); "
+        "SET @finAlta = DATEFROMPARTS(@anio, 7, 31); "
+        "END "
+        "ELSE "
+        "BEGIN "
+        "SET @periodoAlta = CONCAT(@anio - 1, '-2'); "
+        "SET @inicioAlta = DATEFROMPARTS(@anio - 1, 8, 10); "
+        "SET @finAlta = DATEFROMPARTS(@anio, 1, 31); "
+        "END "
+        "END "
+        "INSERT INTO CuentaPerfil (estado, fecha_creacion, correo, Usuario, Contrasena_Hash, "
+        "telefono, nombre, apellido, tipo_cuenta) "
+        "VALUES (?, CAST(SYSDATETIME() AS DATE), ?, ?, ?, ?, ?, ?, 'Beneficiario'); " // 6 a 12
         "DECLARE @id INT = SCOPE_IDENTITY(); "
         "INSERT INTO Beneficiario (Id_Beneficiario, Periodo, Periodo_Inicio, "
         "Periodo_Fin, Tipo_Beneficiario, Cajon_Id) "
-        "VALUES (@id, ?, CONVERT(DATE, ?, 23), CONVERT(DATE, ?, 23), ?, @cajon); " // 9 a 12
-        "IF ? = 'Estudiante' "                                                    // 13
-        "INSERT INTO Estudiante (Id_Beneficiario, Num_Boleta) VALUES (@id, ?); "  // 14
+        "VALUES (@id, @periodoAlta, @inicioAlta, @finAlta, ?, @cajon); "          // 13
+        "IF ? = 'Estudiante' "                                                    // 14
+        "INSERT INTO Estudiante (Id_Beneficiario, Num_Boleta) VALUES (@id, ?); "  // 15
         "ELSE "
-        "INSERT INTO DocenteProfesor (Id_Beneficiario, Num_Empleado) VALUES (@id, ?); " // 15
+        "INSERT INTO DocenteProfesor (Id_Beneficiario, Num_Empleado) VALUES (@id, ?); " // 16
         "COMMIT; "
         "SELECT @id;";
 
@@ -380,21 +421,22 @@ bool BeneficiarioRepository::insertar(const BeneficiarioDTO& beneficiario, int& 
         return false;
     }
 
-    consulta.bindEntero(1, numCajon);
+    consulta.bindTexto(1, beneficiario.cajonAsignado);
     consulta.bindTexto(2, beneficiario.areaEstacionamiento);
-    consulta.bindTexto(3, estado);
-    consulta.bindTexto(4, beneficiario.correo);
-    consulta.bindTexto(5, beneficiario.telefono);
-    consulta.bindTexto(6, beneficiario.nombre);
-    consulta.bindTexto(7, beneficiario.apellido);
-    consulta.bindTexto(8, beneficiario.tipoBeneficiario);
-    consulta.bindTexto(9, beneficiario.periodoAutorizacion);
-    consulta.bindTexto(10, beneficiario.periodoInicio);
-    consulta.bindTexto(11, beneficiario.periodoFin);
-    consulta.bindTexto(12, beneficiario.tipoBeneficiario);
+    consulta.bindTexto(3, beneficiario.periodoAutorizacion);
+    consulta.bindTexto(4, beneficiario.periodoInicio);
+    consulta.bindTexto(5, beneficiario.periodoFin);
+    consulta.bindTexto(6, estado);
+    consulta.bindTexto(7, beneficiario.correo);
+    consulta.bindTexto(8, usuario);
+    consulta.bindTexto(9, contrasenaHash);
+    consulta.bindTexto(10, beneficiario.telefono);
+    consulta.bindTexto(11, beneficiario.nombre);
+    consulta.bindTexto(12, beneficiario.apellido);
     consulta.bindTexto(13, beneficiario.tipoBeneficiario);
-    consulta.bindTexto(14, beneficiario.identificadorInstitucional);
+    consulta.bindTexto(14, beneficiario.tipoBeneficiario);
     consulta.bindTexto(15, beneficiario.identificadorInstitucional);
+    consulta.bindTexto(16, beneficiario.identificadorInstitucional);
 
     if (!consulta.ejecutar()) {
         ultimoError = consulta.getUltimoError();

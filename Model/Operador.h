@@ -15,11 +15,6 @@ public:
     // Constructor
     Operador(int id_cuenta, const string& estado, const string& fecha_creacion, const string& correo, const string& contrasenaHash, const string& telefono, const string& nombre, const string& apellido, int id_operador, const string& turno);
 
-    // Métodos
-    void registrarEntrada();
-    void registrarSalida();
-    void consultarOcupacion();
-
     // Getters
     int getIdOperador() const;
     string getTurno() const;

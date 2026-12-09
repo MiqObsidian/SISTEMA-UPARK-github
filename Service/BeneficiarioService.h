@@ -20,6 +20,7 @@ private:
     // Validan los datos. Devuelven "" si todo esta bien, o el mensaje de error.
     static string validarPersona(const BeneficiarioDTO& datos);
     static string validarPeriodo(const string& periodo, const string& inicio, const string& fin);
+    ResultadoDTO registrarInterno(BeneficiarioDTO datos, const string& contrasena, bool requiereContrasena);
 
     // Base de darDeBaja y reactivar
     ResultadoDTO cambiarEstado(const string& identificador, const string& nuevoEstado);
@@ -30,6 +31,7 @@ public:
 
     // Alta de un beneficiario (Estudiante o Docente)
     ResultadoDTO registrar(BeneficiarioDTO datos);
+    ResultadoDTO registrar(BeneficiarioDTO datos, const string& contrasena);
 
     // Actualizar datos personales (usa idBeneficiario; "estado" es obligatorio)
     ResultadoDTO actualizar(BeneficiarioDTO datos);

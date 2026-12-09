@@ -16,6 +16,8 @@ qt_add_library(upark_view STATIC
     AdminWindow.h AdminWindow.cpp
     Overlay.h Overlay.cpp
     LoginWindow.h LoginWindow.cpp
+    BienvenidaWindow.h BienvenidaWindow.cpp
+    RegistroBeneficiarioWindow.h RegistroBeneficiarioWindow.cpp
     DashboardPage.h DashboardPage.cpp
     RegistrarEntradaPage.h RegistrarEntradaPage.cpp
     VehiculosDentroPage.h VehiculosDentroPage.cpp

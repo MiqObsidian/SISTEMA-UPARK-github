@@ -1,5 +1,4 @@
 #include "Operador.h"
-#include <iostream>
 
 using namespace std;
 
@@ -21,17 +20,4 @@ string Operador::getTurno() const {
 // Setter
 void Operador::setTurno(const string& turno) {
     this->turno = turno;
-}
-
-// Métodos (provisionales)
-void Operador::registrarEntrada() {
-    cout << "Registro de entrada pendiente." << endl;
-}
-
-void Operador::registrarSalida() {
-    cout << "Registro de salida pendiente." << endl;
-}
-
-void Operador::consultarOcupacion() {
-    cout << "Consulta de ocupacion pendiente." << endl;
 }

@@ -7,11 +7,6 @@ using namespace std;
 Incidencia::Incidencia(int id_incidencia, const string& tipo_incidencia, const string& descripcion, const string& estado, time_t fecha_creacion, int idRegistro, int idOperador)
     : id_incidencia(id_incidencia), tipo_incidencia(tipo_incidencia), descripcion(descripcion), estado(estado), fecha_creacion(fecha_creacion), idRegistro(idRegistro), idOperador(idOperador) {}
 
-    // Métodos (provisionales)
-void Incidencia::registrarIncidencia() {
-    cout << "Registro de incidencia pendiente." << endl;
-}
-
 void Incidencia::consultarIncidencia() const {
     cout << "ID: " << id_incidencia << endl;
     cout << "Tipo: " << tipo_incidencia << endl;

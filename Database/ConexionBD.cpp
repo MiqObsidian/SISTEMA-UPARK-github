@@ -29,10 +29,11 @@ ConexionBD::~ConexionBD() {
     desconectar();
 }
 
-//------------------------------------------------------------
-// Lee TODOS los mensajes de error que ODBC dejó en un handle
-//------------------------------------------------------------
-
+/*
+------------------------------------------------------------
+ Lee TODOS los mensajes de error que ODBC dejó en un handle
+------------------------------------------------------------
+*/
 //Llamamos a la función "guardarError()"
 /*
 Recibe de qué tipo es el handle donde ocurrió el error (entorno o conexión)

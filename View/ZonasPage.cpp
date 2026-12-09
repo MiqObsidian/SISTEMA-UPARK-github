@@ -28,6 +28,10 @@ QString textoEstado(EstadoCajon e) {
     }
     return {};
 }
+
+QString textoCajon(const CajonView& c) {
+    return c.registrado ? textoEstado(c.estado) : "Sin registrar";
+}
 }  // namespace
 
 ZonasPage::ZonasPage(QWidget* parent) : QWidget(parent) {
@@ -108,7 +112,7 @@ ZonasPage::ZonasPage(QWidget* parent) : QWidget(parent) {
     auto* leyenda = new QHBoxLayout;
     leyenda->setSpacing(24);
     for (const auto& [texto, color] : {std::pair{"Disponible", "verde"}, {"Ocupado", "azul"},
-                                       {"Deshabilitado", "gris"}}) {
+                                       {"Deshabilitado", "gris"}, {"Sin registrar", "pendiente"}}) {
         auto* l = ui::label(QString("■ ") + texto, "lblLeyenda");
         l->setProperty("tono", color);
         leyenda->addWidget(l);
@@ -242,18 +246,20 @@ void ZonasPage::setCajones(const QString& zona, const QVector<CajonView>& nuevos
     zonaMostrada = zona;
     cajones = nuevos;
     seleccionado = -1;
-    int disponibles = 0, ocupados = 0, reservados = 0;
+    int registrados = 0, disponibles = 0, ocupados = 0, reservados = 0;
     for (const auto& c : cajones) {
+        if (!c.registrado) continue;
+        ++registrados;
         disponibles += c.estado == EstadoCajon::Disponible;
         ocupados += c.estado == EstadoCajon::Ocupado;
         reservados += c.estado == EstadoCajon::FueraDeServicio;
     }
-    lblTotal->setText(QString::number(cajones.size()));
+    lblTotal->setText(QString::number(registrados));
     lblDisponibles->setText(QString::number(disponibles));
     lblOcupados->setText(QString::number(ocupados));
     lblReservados->setText(QString::number(reservados));
-    lblDescripcion->setText(QString("%1 · %2 cajones · Ubicaciones guardadas por sección y fila")
-                                .arg(zona).arg(cajones.size()));
+    lblDescripcion->setText(QString("%1 · %2 espacios · %3 cajones registrados")
+                                .arg(zona).arg(cajones.size()).arg(registrados));
     for (auto* l : {lblNumero, lblZona, lblEstado, lblTipo, lblVehiculo, lblPlaca}) l->setText("—");
     btnEditarEstado->setEnabled(false);
     dibujarMapa();
@@ -291,12 +297,15 @@ void ZonasPage::dibujarMapa() {
                 if (k == mitad) h->addSpacing(26 * zoom / 100);
                 const auto& c = cajones[indices[k]];
                 auto* b = ui::button(c.numero, "btnCajon");
-                b->setProperty("estado", claveEstado(c.estado));
+                b->setProperty("estado", c.registrado ? claveEstado(c.estado) : "sinRegistrar");
                 b->setCheckable(true);
                 b->setChecked(indices[k] == seleccionado);
+                b->setEnabled(c.registrado);
                 b->setFont(fuente);
                 b->setFixedSize(25 * zoom / 100, 19 * zoom / 100);
-                b->setToolTip(c.numero + " · " + textoEstado(c.estado));
+                b->setToolTip(c.registrado
+                    ? c.numero + " · " + textoEstado(c.estado)
+                    : "Espacio sin cajón registrado");
                 grupoCajones->addButton(b, indices[k]);
                 h->addWidget(b);
             }
@@ -315,7 +324,14 @@ void ZonasPage::seleccionar(int indice) {
     const auto& c = cajones[indice];
     lblNumero->setText(c.numero);
     lblZona->setText(zonaMostrada);
-    lblEstado->setText(textoEstado(c.estado));
+    lblEstado->setText(textoCajon(c));
+    if (!c.registrado) {
+        lblTipo->setText("No aplica");
+        lblVehiculo->setText("Sin vehículo");
+        lblPlaca->setText("—");
+        btnEditarEstado->setEnabled(false);
+        return;
+    }
     if (c.estado == EstadoCajon::Ocupado) {
         lblTipo->setText(c.tipo.isEmpty() ? "Sin estancia activa" : c.tipo);
         lblVehiculo->setText(c.vehiculo.isEmpty() ? "Sin estancia activa" : c.vehiculo);

@@ -17,6 +17,14 @@ ResultadoDTO BeneficiarioController::registrar(const BeneficiarioDTO& datos) {
     return beneficiarios.registrar(datos);
 }
 
+ResultadoDTO BeneficiarioController::registrar(const BeneficiarioDTO& datos, const string& contrasena) {
+    ResultadoDTO permiso = ctrl::exigirAdmin(sesion);
+    if (!permiso.exito) {
+        return permiso;
+    }
+    return beneficiarios.registrar(datos, contrasena);
+}
+
 // Actualizar datos personales
 ResultadoDTO BeneficiarioController::actualizar(const BeneficiarioDTO& datos) {
     ResultadoDTO permiso = ctrl::exigirAdmin(sesion);

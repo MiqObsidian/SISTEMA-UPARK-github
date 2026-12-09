@@ -71,6 +71,7 @@ void OperadorWindow::conectarBackend(Aplicacion& backend) {
         std::vector<RegistroDTO> registros;
         const ResultadoDTO resultado = backend.acceso().consultarVehiculosDentro(registros);
         if (!resultado.exito) {
+            paginaDentro->setZonas({});
             paginaDentro->setEstancias({}, 0, 0);
             mostrarMensaje(qt(resultado.mensaje), true);
             return;
@@ -102,7 +103,8 @@ void OperadorWindow::conectarBackend(Aplicacion& backend) {
         paginaEstancias_ = pagina;
         const int inicio = (pagina - 1) * filasPorPagina;
         paginaDentro->setEstancias(filas.mid(inicio, filasPorPagina), filas.size(),
-                                   filas.isEmpty() ? 0 : inicio + 1);
+                                   filas.isEmpty() ? 0 : inicio + 1,
+                                   static_cast<int>(registros.size()));
         paginaDentro->setPagina(pagina, paginas);
     };
 

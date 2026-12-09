@@ -26,6 +26,7 @@ public:
 
     // Admin
     ResultadoDTO registrar(const BeneficiarioDTO& datos);
+    ResultadoDTO registrar(const BeneficiarioDTO& datos, const string& contrasena);
     ResultadoDTO actualizar(const BeneficiarioDTO& datos);
     ResultadoDTO renovarPeriodo(const string& identificador, const string& periodo,
                                 const string& inicio, const string& fin);
