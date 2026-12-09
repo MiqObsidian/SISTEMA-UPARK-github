@@ -197,7 +197,7 @@ QPushButton#modalCerrar:hover { color: #091955; }
 #lblTituloLogin { color: #091955; font-size: 30px; font-weight: 600; }
 #lblSubtituloLogin { color: #59657C; font-size: 14px; }
 #lblCampoLogin { color: #1E1E1E; font-size: 14px; font-weight: 500; }
-#lblPieLogin { color: #091955; font-size: 12px; }
+#lblPieLogin { color: #FFFFFF; font-size: 12px; font-weight: 500; }
 #lblLogoLogin { color: #091955; font-size: 34px; font-weight: bold; }
 #txtUsuario, #txtContrasena { background: #FFFFFF; border: 1px solid #CBD3E1; border-radius: 8px; padding: 12px 16px; font-size: 16px; }
 #txtUsuario:focus, #txtContrasena:focus { border: 2px solid #1A8F65; }

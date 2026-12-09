@@ -6,6 +6,7 @@
 #include <QLineEdit>
 #include <QPainter>
 #include <QPainterPath>
+#include <QPaintEvent>
 
 namespace {
 // Icono de ojo (abierto / tachado) dibujado en código para no depender de archivos externos.
@@ -32,6 +33,7 @@ LoginWindow::LoginWindow(QWidget* parent) : QWidget(parent) {
     setObjectName("fondoGeneral");
     setAttribute(Qt::WA_StyledBackground, true);
     setWindowTitle("UPARK - Inicio de sesión");
+    fondo = QPixmap(":/img/fondo_login.png");
 
     auto* raiz = new QVBoxLayout(this);
     raiz->setContentsMargins(24, 24, 24, 24);
@@ -181,4 +183,14 @@ void LoginWindow::limpiarCampos() {
     txtContrasena->clear();
     btnMostrar->setChecked(false);
     txtUsuario->setFocus();
+}
+
+void LoginWindow::paintEvent(QPaintEvent*) {
+    QPainter p(this);
+    p.setRenderHint(QPainter::SmoothPixmapTransform);
+    p.fillRect(rect(), QColor("#C9D1E5"));   // respaldo si falta la imagen
+    if (fondo.isNull()) return;
+    const QPixmap s = fondo.scaled(size(), Qt::KeepAspectRatioByExpanding, Qt::SmoothTransformation);
+    p.drawPixmap((width() - s.width()) / 2, (height() - s.height()) / 2, s);
+    p.fillRect(rect(), QColor(0, 0, 0, 40));   // oscurece un poco para que el texto blanco se lea
 }
