@@ -7,6 +7,7 @@ class QHBoxLayout;
 class QLabel;
 class QPushButton;
 class QScrollArea;
+class QShowEvent;
 
 // Mapa de cajones. La capacidad y la distribución llegan como datos: nada fijo en la UI.
 class ZonasPage : public QWidget {
@@ -30,6 +31,7 @@ private:
     void dibujarMapa();
     void seleccionar(int indice);
     void cambiarZoom(int paso);
+    void showEvent(QShowEvent* event) override;
 
     QVector<CajonView> cajones;
     QString zonaMostrada;
@@ -49,6 +51,8 @@ private:
     QLabel* lblNumero;
     QLabel* lblZona;
     QLabel* lblEstado;
+    QLabel* lblBeneficiario;
+    QLabel* lblVehiculosRegistrados;
     QLabel* lblTipo;
     QLabel* lblVehiculo;
     QLabel* lblPlaca;

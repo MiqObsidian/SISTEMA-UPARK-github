@@ -5,18 +5,21 @@
 #include "../DTO/BeneficiarioDTO.h"
 #include "HistorialPage.h"
 #include "RegistroBeneficiarioWindow.h"
+#include "RegistroVehiculoPage.h"
 #include "UiUtils.h"
 #include "ZonasPage.h"
+#include "../DTO/VehiculoDTO.h"
 
 AdminWindow::AdminWindow(QWidget* parent)
     : BaseWindow(parent), paginaDashboard(new DashboardPage), paginaHistorial(new HistorialPage),
       paginaAltasBajas(new AltasBajasPage), paginaRegistroBeneficiario(new RegistroBeneficiarioWindow),
-      paginaZonas(new ZonasPage) {
+      paginaRegistroVehiculo(new RegistroVehiculoPage), paginaZonas(new ZonasPage) {
     setWindowTitle("UPARK - Administrador");
     idxDashboard = agregarPagina("Dashboard", "dashboard", paginaDashboard);
     idxHistorial = agregarPagina("Historial", "historial", paginaHistorial);
     agregarPagina("Altas/Bajas", "altas_bajas", paginaAltasBajas);
     idxRegistroBeneficiario = agregarPagina("Registrar beneficiario", "registro", paginaRegistroBeneficiario);
+    idxRegistroVehiculo = agregarPagina("Registrar vehículo", "vehiculo", paginaRegistroVehiculo);
     // En Figma el menú dice "Mapa de estacionamiento"; es la pantalla "Gestión de zonas".
     idxMapa = agregarPagina("Mapa de\nestacionamiento", "mapa", paginaZonas);
     auto* avisos = ui::label("Por el momento no hay convocatoria vigente", "lblVacio");
@@ -45,10 +48,33 @@ void AdminWindow::conectarRegistroBeneficiario(Aplicacion& backend) {
         const QString mensaje = QString::fromLocal8Bit(resultado.mensaje.c_str());
         if (resultado.exito) {
             paginaRegistroBeneficiario->limpiarCampos();
-            paginaRegistroBeneficiario->mostrarAviso(
-                mensaje + " Folio: " + QString::fromLocal8Bit(resultado.dato.c_str()));
+            paginaRegistroVehiculo->limpiar();
+            paginaRegistroVehiculo->setIdentificador(identificador);
+            mostrarPagina(idxRegistroVehiculo);
+            mostrarMensaje(mensaje + " Folio: " + QString::fromLocal8Bit(resultado.dato.c_str()) +
+                           ". Ahora registra las placas del beneficiario.");
         } else {
             paginaRegistroBeneficiario->mostrarAviso(mensaje);
+        }
+    });
+
+    connect(paginaRegistroVehiculo, &RegistroVehiculoPage::registrarRequested, this,
+            [this, &backend](const RegistroVehiculoForm& formulario) {
+        VehiculoDTO datos;
+        datos.placa = formulario.placa.toLocal8Bit().toStdString();
+        datos.marca = formulario.marca.toLocal8Bit().toStdString();
+        datos.modelo = formulario.modelo.toLocal8Bit().toStdString();
+
+        const ResultadoDTO resultado = backend.beneficiarios().registrarVehiculo(
+            formulario.identificador.toLocal8Bit().toStdString(), datos);
+        const QString mensaje = QString::fromLocal8Bit(resultado.mensaje.c_str());
+        if (resultado.exito) {
+            const QString identificador = formulario.identificador;
+            paginaRegistroVehiculo->limpiar();
+            paginaRegistroVehiculo->setIdentificador(identificador);
+            mostrarMensaje(mensaje);
+        } else {
+            paginaRegistroVehiculo->mostrarError(mensaje);
         }
     });
 }

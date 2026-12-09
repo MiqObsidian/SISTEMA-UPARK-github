@@ -37,10 +37,10 @@ static string normalizarYValidar(VehiculoDTO& datos) {
     if (!placaValida(datos.placa)) {
         return "La placa debe tener entre 5 y 7 letras o numeros.";
     }
-    if (datos.marca.empty() || datos.modelo.empty() || datos.color.empty() || datos.tipo.empty() ||
+    if (datos.marca.empty() || datos.modelo.empty() ||
         datos.marca.size() > 20 || datos.modelo.size() > 20 ||
         datos.color.size() > 20 || datos.tipo.size() > 20) {
-        return "Marca, modelo, color y tipo son obligatorios (maximo 20 caracteres).";
+        return "Marca y modelo son obligatorios (maximo 20 caracteres); color y tipo son opcionales.";
     }
     return "";
 }
@@ -71,10 +71,10 @@ ResultadoDTO VehiculoService::registrar(const string& identificador, VehiculoDTO
     if (!placaValida(datos.placa)) {
         return resultado(false, "La placa debe tener entre 5 y 7 letras o numeros.");
     }
-    if (datos.marca.empty() || datos.modelo.empty() || datos.color.empty() || datos.tipo.empty() ||
+    if (datos.marca.empty() || datos.modelo.empty() ||
         datos.marca.size() > 20 || datos.modelo.size() > 20 ||
         datos.color.size() > 20 || datos.tipo.size() > 20) {
-        return resultado(false, "Marca, modelo, color y tipo son obligatorios (maximo 20 caracteres).");
+        return resultado(false, "Marca y modelo son obligatorios (maximo 20 caracteres); color y tipo son opcionales.");
     }
 
     // Beneficiario existente y activo

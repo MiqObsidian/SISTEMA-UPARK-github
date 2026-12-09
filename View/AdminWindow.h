@@ -5,6 +5,7 @@ class DashboardPage;
 class HistorialPage;
 class ZonasPage;
 class RegistroBeneficiarioWindow;
+class RegistroVehiculoPage;
 class Aplicacion;
 
 class AdminWindow : public BaseWindow {
@@ -18,6 +19,7 @@ public:
     HistorialPage* historial() const { return paginaHistorial; }
     AltasBajasPage* altasBajas() const { return paginaAltasBajas; }
     RegistroBeneficiarioWindow* registroBeneficiario() const { return paginaRegistroBeneficiario; }
+    RegistroVehiculoPage* registroVehiculo() const { return paginaRegistroVehiculo; }
     ZonasPage* zonas() const { return paginaZonas; }
 
 private:
@@ -26,6 +28,7 @@ private:
     HistorialPage* paginaHistorial;
     AltasBajasPage* paginaAltasBajas;
     RegistroBeneficiarioWindow* paginaRegistroBeneficiario;
+    RegistroVehiculoPage* paginaRegistroVehiculo;
     ZonasPage* paginaZonas;
-    int idxRegistroBeneficiario = 0;
+    int idxRegistroBeneficiario = 0, idxRegistroVehiculo = 0;
 };

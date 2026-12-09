@@ -174,6 +174,14 @@ void mostrarZona(ZonasPage* pagina, const QMap<QString, std::vector<CajonDTO>>& 
             .arg(aTexto(cajon.fabricanteVehiculo), aTexto(cajon.modeloVehiculo))
             .trimmed();
         item.placa = aTexto(cajon.placaVehiculo);
+        item.beneficiario = aTexto(cajon.nombreBeneficiario).trimmed();
+        const QString identificador = aTexto(cajon.identificadorBeneficiario).trimmed();
+        if (!identificador.isEmpty()) {
+            item.beneficiario = item.beneficiario.isEmpty()
+                ? identificador
+                : item.beneficiario + " (" + identificador + ")";
+        }
+        item.vehiculosRegistrados = aTexto(cajon.vehiculosRegistrados).trimmed();
         vista.append(item);
         ++cajonesPorUbicacion[seccion][cajon.fila];
     }
@@ -225,6 +233,8 @@ void conectarMapa(Aplicacion& backend, BaseWindow* ventana, ZonasPage* pagina,
     auto recargar = [&backend, ventana, pagina, cajonesPorZona, capacidadesPorZona](const QString&) {
         actualizarMapa(backend, ventana, pagina, *cajonesPorZona, *capacidadesPorZona);
     };
+    QObject::connect(pagina, &ZonasPage::actualizarMapaRequested, pagina,
+                     [recargar, pagina] { recargar(pagina->zonaSeleccionada()); });
     QObject::connect(pagina, &ZonasPage::zonaCambiada, pagina,
                      [pagina, cajonesPorZona, capacidadesPorZona](const QString&) {
         mostrarZona(pagina, *cajonesPorZona, *capacidadesPorZona);
@@ -351,8 +361,6 @@ void conectarMapa(Aplicacion& backend, BaseWindow* ventana, ZonasPage* pagina,
             });
         });
 
-        QObject::connect(pagina, &ZonasPage::actualizarMapaRequested, pagina,
-                         [recargar, pagina] { recargar(pagina->zonaSeleccionada()); });
     }
 
     actualizarMapa(backend, ventana, pagina, *cajonesPorZona, *capacidadesPorZona);

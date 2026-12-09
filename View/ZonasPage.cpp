@@ -5,6 +5,7 @@
 #include <QGridLayout>
 #include <QMap>
 #include <QScrollArea>
+#include <QShowEvent>
 
 namespace {
 const QStringList kZonas = {"Ingeniería", "Graduados", "Sociales", "Pesados"};
@@ -152,6 +153,22 @@ ZonasPage::ZonasPage(QWidget* parent) : QWidget(parent) {
     };
     lblZona = fila("Zona");
     lblEstado = fila("Estado actual");
+    auto filaMultilinea = [vc](const QString& nombre) {
+        auto* f = new QFrame;
+        f->setObjectName("filaDetalle");
+        auto* v = new QVBoxLayout(f);
+        v->setContentsMargins(0, 6, 0, 8);
+        v->setSpacing(3);
+        v->addWidget(ui::label(nombre, "lblDetalleNombre"));
+        auto* valor = ui::label("—", "lblDetalleValor");
+        valor->setTextFormat(Qt::PlainText);
+        valor->setWordWrap(true);
+        v->addWidget(valor);
+        vc->addWidget(f);
+        return valor;
+    };
+    lblBeneficiario = filaMultilinea("Beneficiario asignado");
+    lblVehiculosRegistrados = filaMultilinea("Vehículos registrados");
     lblTipo = fila("Tipo de vehículo");
     lblVehiculo = fila("Vehículo estacionado");
     lblPlaca = fila("Placa del vehículo");
@@ -196,6 +213,11 @@ ZonasPage::ZonasPage(QWidget* parent) : QWidget(parent) {
 void ZonasPage::setModoLectura(bool soloLectura) {
     barraAcciones->setVisible(!soloLectura);
     btnEditarEstado->setVisible(!soloLectura);
+}
+
+void ZonasPage::showEvent(QShowEvent* event) {
+    QWidget::showEvent(event);
+    emit actualizarMapaRequested();
 }
 
 QString ZonasPage::zonaSeleccionada() const {
@@ -260,7 +282,8 @@ void ZonasPage::setCajones(const QString& zona, const QVector<CajonView>& nuevos
     lblReservados->setText(QString::number(reservados));
     lblDescripcion->setText(QString("%1 · %2 espacios · %3 cajones registrados")
                                 .arg(zona).arg(cajones.size()).arg(registrados));
-    for (auto* l : {lblNumero, lblZona, lblEstado, lblTipo, lblVehiculo, lblPlaca}) l->setText("—");
+    for (auto* l : {lblNumero, lblZona, lblEstado, lblBeneficiario, lblVehiculosRegistrados,
+                    lblTipo, lblVehiculo, lblPlaca}) l->setText("—");
     btnEditarEstado->setEnabled(false);
     dibujarMapa();
 }
@@ -325,6 +348,9 @@ void ZonasPage::seleccionar(int indice) {
     lblNumero->setText(c.numero);
     lblZona->setText(zonaMostrada);
     lblEstado->setText(textoCajon(c));
+    lblBeneficiario->setText(c.beneficiario.isEmpty() ? "Sin beneficiario asignado" : c.beneficiario);
+    lblVehiculosRegistrados->setText(
+        c.vehiculosRegistrados.isEmpty() ? "Sin vehículos registrados" : c.vehiculosRegistrados);
     if (!c.registrado) {
         lblTipo->setText("No aplica");
         lblVehiculo->setText("Sin vehículo");

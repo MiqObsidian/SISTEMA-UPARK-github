@@ -39,6 +39,7 @@ struct CajonView {
     EstadoCajon estado = EstadoCajon::Disponible;
     bool registrado = true;
     QString tipo, vehiculo, placa;
+    QString beneficiario, vehiculosRegistrados;
 };
 
 // ---- Dashboard / Operador ----

@@ -16,6 +16,9 @@ struct CajonDTO {
     string fabricanteVehiculo;
     string modeloVehiculo;
     string placaVehiculo;
+    string nombreBeneficiario;
+    string identificadorBeneficiario;
+    string vehiculosRegistrados;
 };
 
 #endif

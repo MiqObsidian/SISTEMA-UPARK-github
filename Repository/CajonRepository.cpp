@@ -20,9 +20,16 @@ static const string SELECT_CAJON =
     "ISNULL(vehiculoActual.Tipo, ''), "
     "ISNULL(vehiculoActual.Fabricante, ''), "
     "ISNULL(vehiculoActual.Modelo, ''), "
-    "ISNULL(vehiculoActual.Placas, '') "
+    "ISNULL(vehiculoActual.Placas, ''), "
+    "ISNULL(LTRIM(RTRIM(CONCAT(cuentaAsignada.nombre, ' ', cuentaAsignada.apellido))), ''), "
+    "ISNULL(COALESCE(estudianteAsignado.Num_Boleta, docenteAsignado.Num_Empleado, ''), ''), "
+    "ISNULL(vehiculosRegistrados.Detalle, '') "
     "FROM Cajones c "
     "LEFT JOIN Zonas z ON c.Zona_Id = z.Id_Zona "
+    "LEFT JOIN Beneficiario beneficiarioAsignado ON beneficiarioAsignado.Cajon_Id = c.Id_Cajon "
+    "LEFT JOIN CuentaPerfil cuentaAsignada ON cuentaAsignada.id_cuenta = beneficiarioAsignado.Id_Beneficiario "
+    "LEFT JOIN Estudiante estudianteAsignado ON estudianteAsignado.Id_Beneficiario = beneficiarioAsignado.Id_Beneficiario "
+    "LEFT JOIN DocenteProfesor docenteAsignado ON docenteAsignado.Id_Beneficiario = beneficiarioAsignado.Id_Beneficiario "
     "OUTER APPLY ("
     "SELECT TOP 1 v.Tipo, v.Fabricante, v.Modelo, v.Placas "
     "FROM Beneficiario b "
@@ -30,7 +37,15 @@ static const string SELECT_CAJON =
     "INNER JOIN Vehiculo v ON v.Id_Vehiculo = r.Vehiculo_Id "
     "WHERE b.Cajon_Id = c.Id_Cajon AND r.FechaHora_Salida IS NULL "
     "ORDER BY r.FechaHora_Entrada DESC, r.Id_Registro DESC"
-    ") vehiculoActual ";
+    ") vehiculoActual "
+    "OUTER APPLY ("
+    "SELECT STUFF(("
+    "SELECT CHAR(10) + CONCAT(v.Placas, ' - ', v.Fabricante, ' ', v.Modelo) "
+    "FROM Vehiculo v "
+    "WHERE v.Beneficiario_Id = beneficiarioAsignado.Id_Beneficiario "
+    "ORDER BY v.Id_Vehiculo FOR XML PATH(''), TYPE"
+    ").value('.', 'nvarchar(max)'), 1, 1, '') AS Detalle"
+    ") vehiculosRegistrados ";
 
 // Llena un CajonDTO con la fila actual de la sentencia
 static CajonDTO leerCajon(Sentencia& consulta) {
@@ -45,6 +60,9 @@ static CajonDTO leerCajon(Sentencia& consulta) {
     c.fabricanteVehiculo = consulta.leerTexto(8);
     c.modeloVehiculo = consulta.leerTexto(9);
     c.placaVehiculo = consulta.leerTexto(10);
+    c.nombreBeneficiario = consulta.leerTexto(11);
+    c.identificadorBeneficiario = consulta.leerTexto(12);
+    c.vehiculosRegistrados = consulta.leerTexto(13);
     return c;
 }
 
