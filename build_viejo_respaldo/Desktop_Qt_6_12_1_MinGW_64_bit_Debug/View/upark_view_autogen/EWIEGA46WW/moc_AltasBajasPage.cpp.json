@@ -1,0 +1,50 @@
+{
+    "classes": [
+        {
+            "className": "AltasBajasPage",
+            "lineNumber": 8,
+            "object": true,
+            "qualifiedClassName": "AltasBajasPage",
+            "signals": [
+                {
+                    "access": "public",
+                    "arguments": [
+                        {
+                            "name": "tipo",
+                            "type": "QString"
+                        }
+                    ],
+                    "index": 0,
+                    "lineNumber": 18,
+                    "name": "tipoCambiado",
+                    "returnType": "void"
+                },
+                {
+                    "access": "public",
+                    "arguments": [
+                        {
+                            "name": "identificador",
+                            "type": "QString"
+                        },
+                        {
+                            "name": "activar",
+                            "type": "bool"
+                        }
+                    ],
+                    "index": 1,
+                    "lineNumber": 19,
+                    "name": "cambiarEstadoRequested",
+                    "returnType": "void"
+                }
+            ],
+            "superClasses": [
+                {
+                    "access": "public",
+                    "name": "QWidget"
+                }
+            ]
+        }
+    ],
+    "inputFile": "AltasBajasPage.h",
+    "outputRevision": 69
+}

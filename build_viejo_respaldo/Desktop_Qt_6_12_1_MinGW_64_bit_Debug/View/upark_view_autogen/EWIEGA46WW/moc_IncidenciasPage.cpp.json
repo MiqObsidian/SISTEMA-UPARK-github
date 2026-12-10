@@ -1,0 +1,46 @@
+{
+    "classes": [
+        {
+            "className": "IncidenciasPage",
+            "lineNumber": 11,
+            "object": true,
+            "qualifiedClassName": "IncidenciasPage",
+            "signals": [
+                {
+                    "access": "public",
+                    "arguments": [
+                        {
+                            "name": "datos",
+                            "type": "IncidenciaForm"
+                        }
+                    ],
+                    "index": 0,
+                    "lineNumber": 24,
+                    "name": "registrarRequested",
+                    "returnType": "void"
+                },
+                {
+                    "access": "public",
+                    "arguments": [
+                        {
+                            "name": "estado",
+                            "type": "QString"
+                        }
+                    ],
+                    "index": 1,
+                    "lineNumber": 25,
+                    "name": "filtroCambiado",
+                    "returnType": "void"
+                }
+            ],
+            "superClasses": [
+                {
+                    "access": "public",
+                    "name": "QWidget"
+                }
+            ]
+        }
+    ],
+    "inputFile": "IncidenciasPage.h",
+    "outputRevision": 69
+}

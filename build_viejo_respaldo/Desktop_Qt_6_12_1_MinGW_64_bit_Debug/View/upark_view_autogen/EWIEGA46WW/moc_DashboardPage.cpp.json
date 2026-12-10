@@ -1,0 +1,33 @@
+{
+    "classes": [
+        {
+            "className": "DashboardPage",
+            "lineNumber": 8,
+            "object": true,
+            "qualifiedClassName": "DashboardPage",
+            "signals": [
+                {
+                    "access": "public",
+                    "arguments": [
+                        {
+                            "name": "clave",
+                            "type": "QString"
+                        }
+                    ],
+                    "index": 0,
+                    "lineNumber": 16,
+                    "name": "accionRequested",
+                    "returnType": "void"
+                }
+            ],
+            "superClasses": [
+                {
+                    "access": "public",
+                    "name": "QWidget"
+                }
+            ]
+        }
+    ],
+    "inputFile": "DashboardPage.h",
+    "outputRevision": 69
+}

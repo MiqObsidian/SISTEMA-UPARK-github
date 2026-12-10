@@ -1,0 +1,16 @@
+C:/Users/ANV15-41/SISTEMA-UPARK-github/build/Desktop_Qt_6_12_1_MinGW_64_bit_Debug/CMakeFiles/upark_core.dir
+C:/Users/ANV15-41/SISTEMA-UPARK-github/build/Desktop_Qt_6_12_1_MinGW_64_bit_Debug/CMakeFiles/SistemaUPark.dir
+C:/Users/ANV15-41/SISTEMA-UPARK-github/build/Desktop_Qt_6_12_1_MinGW_64_bit_Debug/CMakeFiles/edit_cache.dir
+C:/Users/ANV15-41/SISTEMA-UPARK-github/build/Desktop_Qt_6_12_1_MinGW_64_bit_Debug/CMakeFiles/rebuild_cache.dir
+C:/Users/ANV15-41/SISTEMA-UPARK-github/build/Desktop_Qt_6_12_1_MinGW_64_bit_Debug/CMakeFiles/upark_core_autogen_timestamp_deps.dir
+C:/Users/ANV15-41/SISTEMA-UPARK-github/build/Desktop_Qt_6_12_1_MinGW_64_bit_Debug/CMakeFiles/upark_core_autogen.dir
+C:/Users/ANV15-41/SISTEMA-UPARK-github/build/Desktop_Qt_6_12_1_MinGW_64_bit_Debug/CMakeFiles/SistemaUPark_autogen_timestamp_deps.dir
+C:/Users/ANV15-41/SISTEMA-UPARK-github/build/Desktop_Qt_6_12_1_MinGW_64_bit_Debug/CMakeFiles/SistemaUPark_autogen.dir
+C:/Users/ANV15-41/SISTEMA-UPARK-github/build/Desktop_Qt_6_12_1_MinGW_64_bit_Debug/View/CMakeFiles/upark_view.dir
+C:/Users/ANV15-41/SISTEMA-UPARK-github/build/Desktop_Qt_6_12_1_MinGW_64_bit_Debug/View/CMakeFiles/upark_demo.dir
+C:/Users/ANV15-41/SISTEMA-UPARK-github/build/Desktop_Qt_6_12_1_MinGW_64_bit_Debug/View/CMakeFiles/edit_cache.dir
+C:/Users/ANV15-41/SISTEMA-UPARK-github/build/Desktop_Qt_6_12_1_MinGW_64_bit_Debug/View/CMakeFiles/rebuild_cache.dir
+C:/Users/ANV15-41/SISTEMA-UPARK-github/build/Desktop_Qt_6_12_1_MinGW_64_bit_Debug/View/CMakeFiles/upark_view_autogen_timestamp_deps.dir
+C:/Users/ANV15-41/SISTEMA-UPARK-github/build/Desktop_Qt_6_12_1_MinGW_64_bit_Debug/View/CMakeFiles/upark_view_autogen.dir
+C:/Users/ANV15-41/SISTEMA-UPARK-github/build/Desktop_Qt_6_12_1_MinGW_64_bit_Debug/View/CMakeFiles/upark_demo_autogen_timestamp_deps.dir
+C:/Users/ANV15-41/SISTEMA-UPARK-github/build/Desktop_Qt_6_12_1_MinGW_64_bit_Debug/View/CMakeFiles/upark_demo_autogen.dir

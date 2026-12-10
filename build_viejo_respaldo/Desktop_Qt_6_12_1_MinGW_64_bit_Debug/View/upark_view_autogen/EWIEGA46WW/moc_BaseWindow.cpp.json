@@ -1,0 +1,40 @@
+{
+    "classes": [
+        {
+            "className": "BaseWindow",
+            "lineNumber": 12,
+            "object": true,
+            "qualifiedClassName": "BaseWindow",
+            "signals": [
+                {
+                    "access": "public",
+                    "index": 0,
+                    "lineNumber": 28,
+                    "name": "cerrarSesionRequested",
+                    "returnType": "void"
+                },
+                {
+                    "access": "public",
+                    "arguments": [
+                        {
+                            "name": "indice",
+                            "type": "int"
+                        }
+                    ],
+                    "index": 1,
+                    "lineNumber": 29,
+                    "name": "paginaCambiada",
+                    "returnType": "void"
+                }
+            ],
+            "superClasses": [
+                {
+                    "access": "public",
+                    "name": "QMainWindow"
+                }
+            ]
+        }
+    ],
+    "inputFile": "BaseWindow.h",
+    "outputRevision": 69
+}

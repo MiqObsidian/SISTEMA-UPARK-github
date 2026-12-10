@@ -1,0 +1,696 @@
+[
+    {
+        "classes": [
+            {
+                "className": "AdminWindow",
+                "lineNumber": 9,
+                "object": true,
+                "qualifiedClassName": "AdminWindow",
+                "superClasses": [
+                    {
+                        "access": "public",
+                        "name": "BaseWindow"
+                    }
+                ]
+            }
+        ],
+        "inputFile": "AdminWindow.h",
+        "outputRevision": 69
+    },
+    {
+        "classes": [
+            {
+                "className": "AltasBajasPage",
+                "lineNumber": 8,
+                "object": true,
+                "qualifiedClassName": "AltasBajasPage",
+                "signals": [
+                    {
+                        "access": "public",
+                        "arguments": [
+                            {
+                                "name": "tipo",
+                                "type": "QString"
+                            }
+                        ],
+                        "index": 0,
+                        "lineNumber": 18,
+                        "name": "tipoCambiado",
+                        "returnType": "void"
+                    },
+                    {
+                        "access": "public",
+                        "arguments": [
+                            {
+                                "name": "identificador",
+                                "type": "QString"
+                            },
+                            {
+                                "name": "activar",
+                                "type": "bool"
+                            }
+                        ],
+                        "index": 1,
+                        "lineNumber": 19,
+                        "name": "cambiarEstadoRequested",
+                        "returnType": "void"
+                    }
+                ],
+                "superClasses": [
+                    {
+                        "access": "public",
+                        "name": "QWidget"
+                    }
+                ]
+            }
+        ],
+        "inputFile": "AltasBajasPage.h",
+        "outputRevision": 69
+    },
+    {
+        "classes": [
+            {
+                "className": "BackgroundFrame",
+                "lineNumber": 6,
+                "object": true,
+                "qualifiedClassName": "BackgroundFrame",
+                "superClasses": [
+                    {
+                        "access": "public",
+                        "name": "QFrame"
+                    }
+                ]
+            }
+        ],
+        "inputFile": "BackgroundFrame.h",
+        "outputRevision": 69
+    },
+    {
+        "classes": [
+            {
+                "className": "BaseWindow",
+                "lineNumber": 12,
+                "object": true,
+                "qualifiedClassName": "BaseWindow",
+                "signals": [
+                    {
+                        "access": "public",
+                        "index": 0,
+                        "lineNumber": 28,
+                        "name": "cerrarSesionRequested",
+                        "returnType": "void"
+                    },
+                    {
+                        "access": "public",
+                        "arguments": [
+                            {
+                                "name": "indice",
+                                "type": "int"
+                            }
+                        ],
+                        "index": 1,
+                        "lineNumber": 29,
+                        "name": "paginaCambiada",
+                        "returnType": "void"
+                    }
+                ],
+                "superClasses": [
+                    {
+                        "access": "public",
+                        "name": "QMainWindow"
+                    }
+                ]
+            }
+        ],
+        "inputFile": "BaseWindow.h",
+        "outputRevision": 69
+    },
+    {
+        "classes": [
+            {
+                "className": "BeneficiarioWindow",
+                "lineNumber": 6,
+                "object": true,
+                "qualifiedClassName": "BeneficiarioWindow",
+                "superClasses": [
+                    {
+                        "access": "public",
+                        "name": "BaseWindow"
+                    }
+                ]
+            }
+        ],
+        "inputFile": "BeneficiarioWindow.h",
+        "outputRevision": 69
+    },
+    {
+        "classes": [
+            {
+                "className": "DashboardPage",
+                "lineNumber": 8,
+                "object": true,
+                "qualifiedClassName": "DashboardPage",
+                "signals": [
+                    {
+                        "access": "public",
+                        "arguments": [
+                            {
+                                "name": "clave",
+                                "type": "QString"
+                            }
+                        ],
+                        "index": 0,
+                        "lineNumber": 16,
+                        "name": "accionRequested",
+                        "returnType": "void"
+                    }
+                ],
+                "superClasses": [
+                    {
+                        "access": "public",
+                        "name": "QWidget"
+                    }
+                ]
+            }
+        ],
+        "inputFile": "DashboardPage.h",
+        "outputRevision": 69
+    },
+    {
+        "classes": [
+            {
+                "className": "HistorialPage",
+                "lineNumber": 9,
+                "object": true,
+                "qualifiedClassName": "HistorialPage",
+                "signals": [
+                    {
+                        "access": "public",
+                        "arguments": [
+                            {
+                                "name": "filtros",
+                                "type": "FiltrosHistorial"
+                            }
+                        ],
+                        "index": 0,
+                        "lineNumber": 19,
+                        "name": "filtrosCambiados",
+                        "returnType": "void"
+                    }
+                ],
+                "superClasses": [
+                    {
+                        "access": "public",
+                        "name": "QWidget"
+                    }
+                ]
+            }
+        ],
+        "inputFile": "HistorialPage.h",
+        "outputRevision": 69
+    },
+    {
+        "classes": [
+            {
+                "className": "IncidenciasPage",
+                "lineNumber": 11,
+                "object": true,
+                "qualifiedClassName": "IncidenciasPage",
+                "signals": [
+                    {
+                        "access": "public",
+                        "arguments": [
+                            {
+                                "name": "datos",
+                                "type": "IncidenciaForm"
+                            }
+                        ],
+                        "index": 0,
+                        "lineNumber": 24,
+                        "name": "registrarRequested",
+                        "returnType": "void"
+                    },
+                    {
+                        "access": "public",
+                        "arguments": [
+                            {
+                                "name": "estado",
+                                "type": "QString"
+                            }
+                        ],
+                        "index": 1,
+                        "lineNumber": 25,
+                        "name": "filtroCambiado",
+                        "returnType": "void"
+                    }
+                ],
+                "superClasses": [
+                    {
+                        "access": "public",
+                        "name": "QWidget"
+                    }
+                ]
+            }
+        ],
+        "inputFile": "IncidenciasPage.h",
+        "outputRevision": 69
+    },
+    {
+        "classes": [
+            {
+                "className": "LoginWindow",
+                "lineNumber": 8,
+                "object": true,
+                "qualifiedClassName": "LoginWindow",
+                "signals": [
+                    {
+                        "access": "public",
+                        "arguments": [
+                            {
+                                "name": "usuario",
+                                "type": "QString"
+                            },
+                            {
+                                "name": "contrasena",
+                                "type": "QString"
+                            }
+                        ],
+                        "index": 0,
+                        "lineNumber": 21,
+                        "name": "loginRequested",
+                        "returnType": "void"
+                    },
+                    {
+                        "access": "public",
+                        "arguments": [
+                            {
+                                "name": "identificador",
+                                "type": "QString"
+                            }
+                        ],
+                        "index": 1,
+                        "lineNumber": 22,
+                        "name": "solicitarSalidaRequested",
+                        "returnType": "void"
+                    }
+                ],
+                "superClasses": [
+                    {
+                        "access": "public",
+                        "name": "QWidget"
+                    }
+                ]
+            }
+        ],
+        "inputFile": "LoginWindow.h",
+        "outputRevision": 69
+    },
+    {
+        "classes": [
+            {
+                "className": "OperadorWindow",
+                "lineNumber": 12,
+                "object": true,
+                "qualifiedClassName": "OperadorWindow",
+                "superClasses": [
+                    {
+                        "access": "public",
+                        "name": "BaseWindow"
+                    }
+                ]
+            }
+        ],
+        "inputFile": "OperadorWindow.h",
+        "outputRevision": 69
+    },
+    {
+        "classes": [
+            {
+                "className": "ModalOverlay",
+                "lineNumber": 20,
+                "object": true,
+                "qualifiedClassName": "ModalOverlay",
+                "signals": [
+                    {
+                        "access": "public",
+                        "arguments": [
+                            {
+                                "name": "indiceBoton",
+                                "type": "int"
+                            }
+                        ],
+                        "index": 0,
+                        "lineNumber": 26,
+                        "name": "elegido",
+                        "returnType": "void"
+                    }
+                ],
+                "superClasses": [
+                    {
+                        "access": "public",
+                        "name": "QWidget"
+                    }
+                ]
+            }
+        ],
+        "inputFile": "Overlay.h",
+        "outputRevision": 69
+    },
+    {
+        "classes": [
+            {
+                "className": "RegistrarEntradaPage",
+                "lineNumber": 14,
+                "object": true,
+                "qualifiedClassName": "RegistrarEntradaPage",
+                "signals": [
+                    {
+                        "access": "public",
+                        "arguments": [
+                            {
+                                "name": "identificador",
+                                "type": "QString"
+                            }
+                        ],
+                        "index": 0,
+                        "lineNumber": 29,
+                        "name": "consultarRequested",
+                        "returnType": "void"
+                    },
+                    {
+                        "access": "public",
+                        "arguments": [
+                            {
+                                "name": "zona",
+                                "type": "QString"
+                            }
+                        ],
+                        "index": 1,
+                        "lineNumber": 30,
+                        "name": "zonaCambiada",
+                        "returnType": "void"
+                    },
+                    {
+                        "access": "public",
+                        "arguments": [
+                            {
+                                "name": "datos",
+                                "type": "EntradaForm"
+                            }
+                        ],
+                        "index": 2,
+                        "lineNumber": 31,
+                        "name": "confirmarRequested",
+                        "returnType": "void"
+                    },
+                    {
+                        "access": "public",
+                        "index": 3,
+                        "lineNumber": 32,
+                        "name": "irDashboardRequested",
+                        "returnType": "void"
+                    }
+                ],
+                "superClasses": [
+                    {
+                        "access": "public",
+                        "name": "QWidget"
+                    }
+                ]
+            }
+        ],
+        "inputFile": "RegistrarEntradaPage.h",
+        "outputRevision": 69
+    },
+    {
+        "classes": [
+            {
+                "className": "RegistrarSalidaPage",
+                "lineNumber": 10,
+                "object": true,
+                "qualifiedClassName": "RegistrarSalidaPage",
+                "signals": [
+                    {
+                        "access": "public",
+                        "arguments": [
+                            {
+                                "name": "placasOFolio",
+                                "type": "QString"
+                            }
+                        ],
+                        "index": 0,
+                        "lineNumber": 21,
+                        "name": "buscarRequested",
+                        "returnType": "void"
+                    },
+                    {
+                        "access": "public",
+                        "arguments": [
+                            {
+                                "name": "folio",
+                                "type": "QString"
+                            }
+                        ],
+                        "index": 1,
+                        "lineNumber": 22,
+                        "name": "salidaConfirmada",
+                        "returnType": "void"
+                    },
+                    {
+                        "access": "public",
+                        "index": 2,
+                        "lineNumber": 23,
+                        "name": "verVehiculosDentroRequested",
+                        "returnType": "void"
+                    }
+                ],
+                "superClasses": [
+                    {
+                        "access": "public",
+                        "name": "QWidget"
+                    }
+                ]
+            }
+        ],
+        "inputFile": "RegistrarSalidaPage.h",
+        "outputRevision": 69
+    },
+    {
+        "classes": [
+            {
+                "className": "RegistroVehiculoPage",
+                "lineNumber": 7,
+                "object": true,
+                "qualifiedClassName": "RegistroVehiculoPage",
+                "signals": [
+                    {
+                        "access": "public",
+                        "arguments": [
+                            {
+                                "name": "datos",
+                                "type": "RegistroVehiculoForm"
+                            }
+                        ],
+                        "index": 0,
+                        "lineNumber": 16,
+                        "name": "registrarRequested",
+                        "returnType": "void"
+                    }
+                ],
+                "superClasses": [
+                    {
+                        "access": "public",
+                        "name": "QWidget"
+                    }
+                ]
+            }
+        ],
+        "inputFile": "RegistroVehiculoPage.h",
+        "outputRevision": 69
+    },
+    {
+        "classes": [
+            {
+                "className": "VehiculosDentroPage",
+                "lineNumber": 12,
+                "object": true,
+                "qualifiedClassName": "VehiculosDentroPage",
+                "signals": [
+                    {
+                        "access": "public",
+                        "arguments": [
+                            {
+                                "name": "filtros",
+                                "type": "FiltrosEstancias"
+                            }
+                        ],
+                        "index": 0,
+                        "lineNumber": 22,
+                        "name": "buscarRequested",
+                        "returnType": "void"
+                    },
+                    {
+                        "access": "public",
+                        "index": 1,
+                        "lineNumber": 23,
+                        "name": "limpiarFiltrosRequested",
+                        "returnType": "void"
+                    },
+                    {
+                        "access": "public",
+                        "arguments": [
+                            {
+                                "name": "delta",
+                                "type": "int"
+                            }
+                        ],
+                        "index": 2,
+                        "lineNumber": 24,
+                        "name": "paginaSolicitada",
+                        "returnType": "void"
+                    }
+                ],
+                "superClasses": [
+                    {
+                        "access": "public",
+                        "name": "QWidget"
+                    }
+                ]
+            }
+        ],
+        "inputFile": "VehiculosDentroPage.h",
+        "outputRevision": 69
+    },
+    {
+        "classes": [
+            {
+                "className": "VehiculosPage",
+                "lineNumber": 8,
+                "object": true,
+                "qualifiedClassName": "VehiculosPage",
+                "signals": [
+                    {
+                        "access": "public",
+                        "index": 0,
+                        "lineNumber": 16,
+                        "name": "agregarRequested",
+                        "returnType": "void"
+                    },
+                    {
+                        "access": "public",
+                        "arguments": [
+                            {
+                                "name": "vehiculo",
+                                "type": "VehiculoView"
+                            }
+                        ],
+                        "index": 1,
+                        "lineNumber": 17,
+                        "name": "editarRequested",
+                        "returnType": "void"
+                    },
+                    {
+                        "access": "public",
+                        "arguments": [
+                            {
+                                "name": "idVehiculo",
+                                "type": "int"
+                            }
+                        ],
+                        "index": 2,
+                        "lineNumber": 18,
+                        "name": "eliminarRequested",
+                        "returnType": "void"
+                    }
+                ],
+                "superClasses": [
+                    {
+                        "access": "public",
+                        "name": "QWidget"
+                    }
+                ]
+            }
+        ],
+        "inputFile": "VehiculosPage.h",
+        "outputRevision": 69
+    },
+    {
+        "classes": [
+            {
+                "className": "ZonasPage",
+                "lineNumber": 12,
+                "object": true,
+                "qualifiedClassName": "ZonasPage",
+                "signals": [
+                    {
+                        "access": "public",
+                        "arguments": [
+                            {
+                                "name": "zona",
+                                "type": "QString"
+                            }
+                        ],
+                        "index": 0,
+                        "lineNumber": 23,
+                        "name": "zonaCambiada",
+                        "returnType": "void"
+                    },
+                    {
+                        "access": "public",
+                        "arguments": [
+                            {
+                                "name": "idCajon",
+                                "type": "int"
+                            }
+                        ],
+                        "index": 1,
+                        "lineNumber": 24,
+                        "name": "editarEstadoRequested",
+                        "returnType": "void"
+                    },
+                    {
+                        "access": "public",
+                        "arguments": [
+                            {
+                                "name": "zona",
+                                "type": "QString"
+                            }
+                        ],
+                        "index": 2,
+                        "lineNumber": 25,
+                        "name": "agregarCajonRequested",
+                        "returnType": "void"
+                    },
+                    {
+                        "access": "public",
+                        "arguments": [
+                            {
+                                "name": "idCajon",
+                                "type": "int"
+                            }
+                        ],
+                        "index": 3,
+                        "lineNumber": 26,
+                        "name": "editarDistribucionRequested",
+                        "returnType": "void"
+                    },
+                    {
+                        "access": "public",
+                        "index": 4,
+                        "lineNumber": 27,
+                        "name": "actualizarMapaRequested",
+                        "returnType": "void"
+                    }
+                ],
+                "superClasses": [
+                    {
+                        "access": "public",
+                        "name": "QWidget"
+                    }
+                ]
+            }
+        ],
+        "inputFile": "ZonasPage.h",
+        "outputRevision": 69
+    }
+]

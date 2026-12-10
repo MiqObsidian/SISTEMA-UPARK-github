@@ -1,0 +1,53 @@
+{
+    "classes": [
+        {
+            "className": "RegistrarSalidaPage",
+            "lineNumber": 10,
+            "object": true,
+            "qualifiedClassName": "RegistrarSalidaPage",
+            "signals": [
+                {
+                    "access": "public",
+                    "arguments": [
+                        {
+                            "name": "placasOFolio",
+                            "type": "QString"
+                        }
+                    ],
+                    "index": 0,
+                    "lineNumber": 21,
+                    "name": "buscarRequested",
+                    "returnType": "void"
+                },
+                {
+                    "access": "public",
+                    "arguments": [
+                        {
+                            "name": "folio",
+                            "type": "QString"
+                        }
+                    ],
+                    "index": 1,
+                    "lineNumber": 22,
+                    "name": "salidaConfirmada",
+                    "returnType": "void"
+                },
+                {
+                    "access": "public",
+                    "index": 2,
+                    "lineNumber": 23,
+                    "name": "verVehiculosDentroRequested",
+                    "returnType": "void"
+                }
+            ],
+            "superClasses": [
+                {
+                    "access": "public",
+                    "name": "QWidget"
+                }
+            ]
+        }
+    ],
+    "inputFile": "RegistrarSalidaPage.h",
+    "outputRevision": 69
+}

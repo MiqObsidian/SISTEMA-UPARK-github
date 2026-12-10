@@ -1,0 +1,50 @@
+{
+    "classes": [
+        {
+            "className": "LoginWindow",
+            "lineNumber": 8,
+            "object": true,
+            "qualifiedClassName": "LoginWindow",
+            "signals": [
+                {
+                    "access": "public",
+                    "arguments": [
+                        {
+                            "name": "usuario",
+                            "type": "QString"
+                        },
+                        {
+                            "name": "contrasena",
+                            "type": "QString"
+                        }
+                    ],
+                    "index": 0,
+                    "lineNumber": 21,
+                    "name": "loginRequested",
+                    "returnType": "void"
+                },
+                {
+                    "access": "public",
+                    "arguments": [
+                        {
+                            "name": "identificador",
+                            "type": "QString"
+                        }
+                    ],
+                    "index": 1,
+                    "lineNumber": 22,
+                    "name": "solicitarSalidaRequested",
+                    "returnType": "void"
+                }
+            ],
+            "superClasses": [
+                {
+                    "access": "public",
+                    "name": "QWidget"
+                }
+            ]
+        }
+    ],
+    "inputFile": "LoginWindow.h",
+    "outputRevision": 69
+}

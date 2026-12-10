@@ -1,0 +1,36 @@
+<!DOCTYPE RCC>
+<RCC version="1.0">
+    <qresource prefix="/">
+        <file>styles.qss</file>
+        <file>img/logo.png</file>
+        <file>img/foto_registro.png</file>
+        <file>img/fondo_registro.png</file>
+        <file>img/carro1.png</file>
+        <file>img/carro2.png</file>
+        <file>img/carro3.png</file>
+        <file>img/avatar.png</file>
+        <file>img/altas_bajas.png</file>
+        <file>img/altas_bajas_activo.png</file>
+        <file>img/avisos_incidencias.png</file>
+        <file>img/avisos_incidencias_activo.png</file>
+        <file>img/dashboard.png</file>
+        <file>img/dashboard_activo.png</file>
+        <file>img/editar.png</file>
+        <file>img/eliminar.png</file>
+        <file>img/expediente.png</file>
+        <file>img/expediente_activo.png</file>
+        <file>img/historial.png</file>
+        <file>img/historial_activo.png</file>
+        <file>img/mapa.png</file>
+        <file>img/mapa_activo.png</file>
+        <file>img/mostrar.png</file>
+        <file>img/registrar_entrada.png</file>
+        <file>img/registrar_entrada_activo.png</file>
+        <file>img/registrar_salida.png</file>
+        <file>img/registrar_salida_activo.png</file>
+        <file>img/registro.png</file>
+        <file>img/registro_activo.png</file>
+        <file>img/vehiculo.png</file>
+        <file>img/vehiculo_activo.png</file>
+    </qresource>
+</RCC>

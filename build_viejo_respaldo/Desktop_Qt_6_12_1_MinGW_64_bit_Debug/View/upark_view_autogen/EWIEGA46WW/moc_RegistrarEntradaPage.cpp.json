@@ -1,0 +1,66 @@
+{
+    "classes": [
+        {
+            "className": "RegistrarEntradaPage",
+            "lineNumber": 14,
+            "object": true,
+            "qualifiedClassName": "RegistrarEntradaPage",
+            "signals": [
+                {
+                    "access": "public",
+                    "arguments": [
+                        {
+                            "name": "identificador",
+                            "type": "QString"
+                        }
+                    ],
+                    "index": 0,
+                    "lineNumber": 29,
+                    "name": "consultarRequested",
+                    "returnType": "void"
+                },
+                {
+                    "access": "public",
+                    "arguments": [
+                        {
+                            "name": "zona",
+                            "type": "QString"
+                        }
+                    ],
+                    "index": 1,
+                    "lineNumber": 30,
+                    "name": "zonaCambiada",
+                    "returnType": "void"
+                },
+                {
+                    "access": "public",
+                    "arguments": [
+                        {
+                            "name": "datos",
+                            "type": "EntradaForm"
+                        }
+                    ],
+                    "index": 2,
+                    "lineNumber": 31,
+                    "name": "confirmarRequested",
+                    "returnType": "void"
+                },
+                {
+                    "access": "public",
+                    "index": 3,
+                    "lineNumber": 32,
+                    "name": "irDashboardRequested",
+                    "returnType": "void"
+                }
+            ],
+            "superClasses": [
+                {
+                    "access": "public",
+                    "name": "QWidget"
+                }
+            ]
+        }
+    ],
+    "inputFile": "RegistrarEntradaPage.h",
+    "outputRevision": 69
+}

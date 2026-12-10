@@ -1,0 +1,18 @@
+{
+    "classes": [
+        {
+            "className": "BeneficiarioWindow",
+            "lineNumber": 6,
+            "object": true,
+            "qualifiedClassName": "BeneficiarioWindow",
+            "superClasses": [
+                {
+                    "access": "public",
+                    "name": "BaseWindow"
+                }
+            ]
+        }
+    ],
+    "inputFile": "BeneficiarioWindow.h",
+    "outputRevision": 69
+}

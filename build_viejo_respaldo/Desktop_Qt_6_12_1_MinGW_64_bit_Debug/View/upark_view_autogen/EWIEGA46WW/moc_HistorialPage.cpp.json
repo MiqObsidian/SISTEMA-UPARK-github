@@ -1,0 +1,33 @@
+{
+    "classes": [
+        {
+            "className": "HistorialPage",
+            "lineNumber": 9,
+            "object": true,
+            "qualifiedClassName": "HistorialPage",
+            "signals": [
+                {
+                    "access": "public",
+                    "arguments": [
+                        {
+                            "name": "filtros",
+                            "type": "FiltrosHistorial"
+                        }
+                    ],
+                    "index": 0,
+                    "lineNumber": 19,
+                    "name": "filtrosCambiados",
+                    "returnType": "void"
+                }
+            ],
+            "superClasses": [
+                {
+                    "access": "public",
+                    "name": "QWidget"
+                }
+            ]
+        }
+    ],
+    "inputFile": "HistorialPage.h",
+    "outputRevision": 69
+}

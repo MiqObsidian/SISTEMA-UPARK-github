@@ -1,0 +1,53 @@
+{
+    "classes": [
+        {
+            "className": "VehiculosPage",
+            "lineNumber": 8,
+            "object": true,
+            "qualifiedClassName": "VehiculosPage",
+            "signals": [
+                {
+                    "access": "public",
+                    "index": 0,
+                    "lineNumber": 16,
+                    "name": "agregarRequested",
+                    "returnType": "void"
+                },
+                {
+                    "access": "public",
+                    "arguments": [
+                        {
+                            "name": "vehiculo",
+                            "type": "VehiculoView"
+                        }
+                    ],
+                    "index": 1,
+                    "lineNumber": 17,
+                    "name": "editarRequested",
+                    "returnType": "void"
+                },
+                {
+                    "access": "public",
+                    "arguments": [
+                        {
+                            "name": "idVehiculo",
+                            "type": "int"
+                        }
+                    ],
+                    "index": 2,
+                    "lineNumber": 18,
+                    "name": "eliminarRequested",
+                    "returnType": "void"
+                }
+            ],
+            "superClasses": [
+                {
+                    "access": "public",
+                    "name": "QWidget"
+                }
+            ]
+        }
+    ],
+    "inputFile": "VehiculosPage.h",
+    "outputRevision": 69
+}

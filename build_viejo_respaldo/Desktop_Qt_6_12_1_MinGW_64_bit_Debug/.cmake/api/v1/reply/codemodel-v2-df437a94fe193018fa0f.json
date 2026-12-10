@@ -1,0 +1,178 @@
+{
+	"configurations" : 
+	[
+		{
+			"directories" : 
+			[
+				{
+					"build" : ".",
+					"childIndexes" : 
+					[
+						1
+					],
+					"jsonFile" : "directory-.-Debug-d0094a50bb2071803777.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.16"
+					},
+					"projectIndex" : 0,
+					"source" : ".",
+					"targetIndexes" : 
+					[
+						0,
+						1,
+						2,
+						3,
+						4,
+						5
+					]
+				},
+				{
+					"build" : "View",
+					"jsonFile" : "directory-View-Debug-a4781f6dfcce1f0a2f95.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.16"
+					},
+					"parentIndex" : 0,
+					"projectIndex" : 0,
+					"source" : "View",
+					"targetIndexes" : 
+					[
+						6,
+						7,
+						8,
+						9,
+						10,
+						11
+					]
+				}
+			],
+			"name" : "Debug",
+			"projects" : 
+			[
+				{
+					"directoryIndexes" : 
+					[
+						0,
+						1
+					],
+					"name" : "SistemaUPark",
+					"targetIndexes" : 
+					[
+						0,
+						1,
+						2,
+						3,
+						4,
+						5,
+						6,
+						7,
+						8,
+						9,
+						10,
+						11
+					]
+				}
+			],
+			"targets" : 
+			[
+				{
+					"directoryIndex" : 0,
+					"id" : "SistemaUPark::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-SistemaUPark-Debug-5321a7fee94138b187a5.json",
+					"name" : "SistemaUPark",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "SistemaUPark_autogen::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-SistemaUPark_autogen-Debug-de6d7b4504d07aa39820.json",
+					"name" : "SistemaUPark_autogen",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "SistemaUPark_autogen_timestamp_deps::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-SistemaUPark_autogen_timestamp_deps-Debug-178d744515409a128bf0.json",
+					"name" : "SistemaUPark_autogen_timestamp_deps",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "upark_core::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-upark_core-Debug-4b5c3607dbf956272d8b.json",
+					"name" : "upark_core",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "upark_core_autogen::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-upark_core_autogen-Debug-f47281e67d8f77c85fb3.json",
+					"name" : "upark_core_autogen",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "upark_core_autogen_timestamp_deps::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-upark_core_autogen_timestamp_deps-Debug-f9d3b9aa8883286086eb.json",
+					"name" : "upark_core_autogen_timestamp_deps",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 1,
+					"id" : "upark_demo::@02ca73c7bd22da2f4e09",
+					"jsonFile" : "target-upark_demo-Debug-cdc6c9fea5a37e07814b.json",
+					"name" : "upark_demo",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 1,
+					"id" : "upark_demo_autogen::@02ca73c7bd22da2f4e09",
+					"jsonFile" : "target-upark_demo_autogen-Debug-62a26d58d265b2b09228.json",
+					"name" : "upark_demo_autogen",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 1,
+					"id" : "upark_demo_autogen_timestamp_deps::@02ca73c7bd22da2f4e09",
+					"jsonFile" : "target-upark_demo_autogen_timestamp_deps-Debug-872d09e269b25a05d5c5.json",
+					"name" : "upark_demo_autogen_timestamp_deps",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 1,
+					"id" : "upark_view::@02ca73c7bd22da2f4e09",
+					"jsonFile" : "target-upark_view-Debug-3ea4d51b0066364eefc1.json",
+					"name" : "upark_view",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 1,
+					"id" : "upark_view_autogen::@02ca73c7bd22da2f4e09",
+					"jsonFile" : "target-upark_view_autogen-Debug-d17cb1aaa5e82381c955.json",
+					"name" : "upark_view_autogen",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 1,
+					"id" : "upark_view_autogen_timestamp_deps::@02ca73c7bd22da2f4e09",
+					"jsonFile" : "target-upark_view_autogen_timestamp_deps-Debug-f6a2e049196867eafe94.json",
+					"name" : "upark_view_autogen_timestamp_deps",
+					"projectIndex" : 0
+				}
+			]
+		}
+	],
+	"kind" : "codemodel",
+	"paths" : 
+	{
+		"build" : "C:/Users/ANV15-41/SISTEMA-UPARK-github/build/Desktop_Qt_6_12_1_MinGW_64_bit_Debug",
+		"source" : "C:/Users/ANV15-41/SISTEMA-UPARK-github"
+	},
+	"version" : 
+	{
+		"major" : 2,
+		"minor" : 7
+	}
+}

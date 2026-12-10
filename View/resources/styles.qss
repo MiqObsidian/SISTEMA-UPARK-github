@@ -1,0 +1,211 @@
+/* UPARK - estilos centralizados */
+* { font-family: "Inter", "Roboto", "Segoe UI"; color: #1E1E1E; }
+#fondoGeneral { background: #C9D1E5; }
+#areaPagina, #areaPagina > QWidget > QWidget { background: transparent; }
+
+/* Barra superior y menú */
+#barraUsuario { background: #091955; }
+#lblLogo { color: #FFFFFF; font-size: 22px; font-weight: bold; }
+#lblUsuario { background: #C9D1E5; border-radius: 24px; padding: 0 16px; font-size: 16px; }
+QPushButton#btnCerrarSesion { background: #FDE96B; border: none; border-radius: 20px; min-height: 20px; padding: 12px 16px; font-size: 14px; }
+QPushButton#btnCerrarSesion:hover { background: #F5DF55; }
+QPushButton#btnCerrarSesion:pressed { background: #E8D043; }
+#panelLateral { background: transparent; }
+QPushButton#btnMenu { background: transparent; border: none; padding: 6px 16px; font-size: 18px; }
+QPushButton#btnNav { background: transparent; border: none; border-radius: 22px; min-height: 44px; padding: 0 14px; text-align: left; font-size: 14px; font-weight: 600; color: #49454F; }
+QPushButton#btnNav:hover { background: #B4C0E3; }
+QPushButton#btnNav:checked { background: #768DDF; color: #FFFFFF; }
+
+/* Contenedores y textos */
+#tarjetaBlanca { background: #FFFFFF; border-radius: 30px; }
+#lblTitulo { color: #091955; font-size: 28px; font-weight: 600; }
+#lblTituloRegistro { color: #FFFFFF; font-size: 28px; font-weight: 500; }
+#lblAvatar { background: #FFFFFF; border-radius: 30px; }
+#lblCampo { font-size: 16px; font-weight: 500; }
+#lblError { color: #B3261E; font-size: 14px; }
+#lblVacio { color: #61738C; font-size: 14px; }
+#lblNota { background: #FDE89D; border-radius: 15px; padding: 16px; color: #49454F; font-size: 16px; }
+#lblFotoRegistro { background: #F5F5F5; }
+
+/* Formulario */
+QLineEdit { background: #FFFFFF; border: 1px solid #D9D9D9; border-radius: 8px; padding: 8px 16px; font-size: 16px; }
+QLineEdit:focus { border: 2px solid #1A8F65; }
+QLineEdit:disabled { background: #D9D9D9; color: #B3B3B3; }
+
+/* Botones por variante */
+QPushButton[variante] { border: none; border-radius: 20px; padding: 10px 20px; font-size: 16px; font-weight: 500; }
+QPushButton[variante="primario"] { background: #1A8F65; color: #F5F5F5; }
+QPushButton[variante="primario"]:hover { background: #167C57; }
+QPushButton[variante="primario"]:pressed { background: #11664A; }
+QPushButton[variante="neutro"] { background: #C9D1E5; }
+QPushButton[variante="neutro"]:hover { background: #B9C3DD; }
+QPushButton[variante="editar"] { background: #B7D1C6; color: #49454F; font-size: 14px; padding: 8px 16px; border-radius: 15px; min-height: 18px; }
+QPushButton[variante="editar"]:hover { background: #A5C4B7; }
+QPushButton[variante="eliminar"] { background: #006747; color: #FFFFFF; font-size: 14px; padding: 8px 16px; border-radius: 15px; min-height: 18px; }
+QPushButton[variante="eliminar"]:hover { background: #00563B; }
+QPushButton[variante="acento"] { background: #FFE76A; color: #101D59; font-size: 14px; border-radius: 10px; }
+QPushButton[variante="acento"]:hover { background: #F5DB4F; }
+QPushButton[variante="azul"] { background: #1751A6; color: #FFFFFF; font-size: 14px; border-radius: 10px; }
+QPushButton[variante="azul"]:hover { background: #12448C; }
+QPushButton[variante="suave"] { background: #EAF1FC; color: #1751A6; font-size: 14px; border-radius: 10px; }
+QPushButton[variante="suave"]:hover { background: #DCE8FA; }
+QPushButton[variante]:focus { border: 2px solid #091955; }
+QPushButton[variante]:disabled { background: #D9D9D9; color: #8C8C8C; border: 1px solid #B3B3B3; }
+
+/* Tarjetas de vehículo */
+#tarjetaVehiculo { background: #E8F7E2; border: 1px solid #CAC4D0; border-radius: 12px; }
+#mediaVehiculo { background: #F5F5F5; border-top-left-radius: 12px; border-top-right-radius: 12px; }
+#lblNombreVehiculo { font-size: 22px; }
+#lblDatoVehiculo { color: #49454F; font-size: 16px; font-weight: 500; }
+
+/* Filtros */
+#lblFiltro { color: #49454F; font-size: 14px; font-weight: 500; }
+QComboBox[filtro="true"], QDateEdit[filtro="true"] { background: #90D495; border: 2px solid #90D495; border-radius: 12px; min-height: 52px; padding: 0 14px; font-size: 16px; }
+QComboBox[filtro="true"]:focus, QDateEdit[filtro="true"]:focus { border: 2px solid #1A8F65; }
+QComboBox QAbstractItemView { background: #FFFFFF; selection-background-color: #E8F7E2; selection-color: #1E1E1E; }
+
+/* Tablas */
+QTableWidget { alternate-background-color: #F4F6FA; background: #FFFFFF; border: 1px solid #E5DFEA; border-radius: 12px; font-size: 14px; outline: 0; }
+QTableWidget::item { border-bottom: 1px solid #EAE5EE; padding: 0 16px; }
+QTableWidget::item:selected { background: #E8F7E2; color: #1E1E1E; }
+QTableWidget QTableCornerButton::section { background: #768DDF; border: none; }
+QHeaderView { background: transparent; }
+QHeaderView::section { background: #768DDF; color: #FFFFFF; border: none; padding: 0 12px; font-size: 14px; font-weight: 500; }
+
+/* Gestión de zonas */
+#lblTituloZonas { color: #101D59; font-size: 28px; font-weight: bold; }
+#lblSubtitulo { color: #61738C; font-size: 12px; }
+#lblTituloPanel { color: #101D59; font-size: 18px; font-weight: bold; }
+QPushButton#btnZona { background: #F3F6FA; border: 1px solid #DFE6EF; border-radius: 8px; padding: 5px 12px; text-align: left; color: #1751A6; font-size: 13px; font-weight: bold; }
+QPushButton#btnZona:hover { border-color: #1751A6; }
+QPushButton#btnZona:checked { background: #1751A6; border-color: #1751A6; color: #FFFFFF; }
+#tarjetaStat, #panelMapa, #panelCajon { background: #FFFFFF; border: 1px solid #DFE6EF; border-radius: 14px; }
+#lblStatTitulo { color: #61738C; font-size: 12px; }
+#lblStatValor { color: #101D59; font-size: 26px; font-weight: bold; }
+#lblStatIcono { border-radius: 10px; font-size: 18px; font-weight: bold; }
+#lblStatIcono[tono="azul"] { background: #EAF1FC; color: #1751A6; }
+#lblStatIcono[tono="verde"] { background: #E8F4EC; color: #237A4E; }
+#lblStatIcono[tono="gris"] { background: #EDF0F4; color: #758296; }
+QPushButton#btnZoom { background: #FFFFFF; border: 1px solid #DFE6EF; border-radius: 6px; min-width: 30px; min-height: 28px; color: #101D59; }
+#lblZoom { color: #101D59; font-size: 12px; }
+#areaMapa { background: #F3F6FA; border: none; border-radius: 8px; }
+#planoMapa { background: #F3F6FA; }
+#lblSeccion { color: #101D59; font-size: 12px; font-weight: bold; }
+QPushButton#btnCajon { border-radius: 2px; padding: 0; border: 1px solid; }
+QPushButton#btnCajon[estado="disponible"] { background: #E8F4EC; border-color: #237A4E; color: #237A4E; }
+QPushButton#btnCajon[estado="ocupado"] { background: #E7EFFC; border-color: #1751A6; color: #1751A6; }
+QPushButton#btnCajon[estado="reservado"] { background: #E8ECF2; border-color: #AAB4C3; color: #758296; }
+QPushButton#btnCajon[estado="fuera"] { background: #E8ECF2; border: 1px dashed #758296; color: #758296; }
+QPushButton#btnCajon:hover { border-width: 2px; }
+QPushButton#btnCajon:checked { border-width: 3px; }
+#lblLeyenda { font-size: 12px; }
+#lblLeyenda[tono="verde"] { color: #237A4E; }
+#lblLeyenda[tono="azul"] { color: #1751A6; }
+#lblLeyenda[tono="gris"] { color: #758296; }
+#resumenSeleccion { background: #FFE76A; border-radius: 10px; }
+#lblResumenTitulo { color: #101D59; font-size: 12px; }
+#lblNumeroCajon { color: #101D59; font-size: 26px; font-weight: bold; }
+#filaDetalle { border: none; border-bottom: 1px solid #DFE6EF; }
+#lblDetalleNombre { color: #61738C; font-size: 12px; }
+#lblDetalleValor { color: #101D59; font-size: 13px; font-weight: 500; }
+
+/* Flecha de las listas (exportar de Figma: img/icon_desplegar.png) */
+QComboBox[filtro="true"]::drop-down, QDateEdit[filtro="true"]::drop-down { border: none; background: transparent; width: 32px; }
+QComboBox[filtro="true"]::down-arrow, QDateEdit[filtro="true"]::down-arrow { image: url(:/img/icon_desplegar.png); width: 24px; height: 24px; }
+
+
+/* ===== Barras de desplazamiento delgadas (sin el estilo gris de Windows) ===== */
+QScrollBar:vertical { background: transparent; width: 12px; margin: 2px; }
+QScrollBar::handle:vertical { background: #9AA7CF; border-radius: 4px; min-height: 36px; margin: 0 2px; }
+QScrollBar::handle:vertical:hover { background: #768DDF; }
+QScrollBar:horizontal { background: transparent; height: 12px; margin: 2px; }
+QScrollBar::handle:horizontal { background: #9AA7CF; border-radius: 4px; min-width: 36px; margin: 2px 0; }
+QScrollBar::handle:horizontal:hover { background: #768DDF; }
+QScrollBar::add-line, QScrollBar::sub-line { width: 0; height: 0; background: none; border: none; }
+QScrollBar::add-page, QScrollBar::sub-page { background: none; }
+#contenedorPagina { background: transparent; }
+
+/* ===== Textos de página ===== */
+#lblTituloPagina { color: #091955; font-size: 28px; font-weight: 600; }
+#lblFechaHora { color: #091955; font-size: 13px; font-weight: 600; }
+#lblTituloSeccion { color: #091955; font-size: 20px; font-weight: 600; }
+#lblPaso { color: #091955; font-size: 14px; }
+#lblPlacaGrande { color: #091955; font-size: 34px; font-weight: 600; }
+#lblTiempo { color: #091955; font-size: 22px; font-weight: 600; }
+#lblEstadoConsulta { color: #1A7A52; font-size: 12px; }
+#lblEstadoConsulta[tipo="error"] { color: #B3261E; }
+#lblEstadoConsulta[tipo="ok"] { color: #1A7A52; }
+
+/* ===== Tarjetas internas y datos ===== */
+#tarjetaSeccion { background: #FFFFFF; border: 1px solid #E1E6F0; border-radius: 14px; }
+#tarjetaDato { background: #F4F6FA; border-radius: 12px; }
+#tarjetaDato[tono="verde"] { background: #E8F7E2; }
+#lblDatoTitulo { color: #59657C; font-size: 13px; }
+#lblDatoValor { color: #091955; font-size: 32px; font-weight: 600; }
+#lblDatoValorChico { color: #091955; font-size: 24px; font-weight: 600; }
+#bannerResumen { background: #E8F7E2; border-radius: 12px; }
+#barraPasos { background: #E8F7E2; color: #1A7A52; border-radius: 8px; padding: 10px 14px; font-size: 13px; font-weight: 500; }
+#cajaTiempo { background: #E8F7E2; border-radius: 10px; }
+#notaAmarilla { background: #FDE89D; color: #091955; border-radius: 8px; padding: 10px 14px; font-size: 14px; }
+#notaAmarillaCaja { background: #FDE89D; border-radius: 10px; }
+#lblTituloAviso { color: #091955; font-size: 15px; font-weight: 600; }
+#lblTextoAviso { color: #091955; font-size: 13px; }
+#paginaActual { background: #091955; color: #FFFFFF; border-radius: 14px; min-width: 28px; max-width: 28px; min-height: 28px; max-height: 28px; font-size: 12px; font-weight: 600; }
+
+/* Etiquetas de estado */
+#insignia { border: 1px solid transparent; border-radius: 11px; padding: 3px 10px; font-size: 12px; font-weight: 500; }
+#insignia[tono="verde"] { background: #E8F7E2; color: #1A7A52; }
+#insignia[tono="azul"] { background: #E3EAFB; color: #1751A6; }
+#insignia[tono="ambar"] { background: #FDE89D; color: #5C4800; }
+#insignia[tono="gris"] { background: #EDF0F4; color: #59657C; }
+
+/* Botón secundario tipo "chip" */
+QPushButton[variante="chip"] { background: #F1F4FA; color: #091955; font-size: 14px; font-weight: 600; border-radius: 18px; }
+QPushButton[variante="chip"]:hover { background: #E3E9F5; }
+
+/* Campos de las pantallas de Operador */
+#txtIdentificadorEntrada, #txtFiltroPlaca, #txtFiltroFolio, #txtBusquedaSalida,
+#txtBeneficiarioIncidencia, #txtVehiculoIncidencia, #txtDescripcionIncidencia,
+QDateEdit[campo="true"], QDateTimeEdit#dtFechaIncidencia, QComboBox[campo="true"] {
+    background: #F4F6FA; border: 1px solid #DCE2ED; border-radius: 8px; padding: 8px 14px; min-height: 24px; font-size: 15px; }
+#txtIdentificadorEntrada:focus, #txtFiltroPlaca:focus, #txtFiltroFolio:focus, #txtBusquedaSalida:focus,
+#txtBeneficiarioIncidencia:focus, #txtVehiculoIncidencia:focus, #txtDescripcionIncidencia:focus,
+QComboBox[campo="true"]:focus, QDateEdit[campo="true"]:focus { border: 2px solid #1A8F65; }
+QComboBox[campo="true"]::drop-down, QDateEdit[campo="true"]::drop-down { border: none; width: 28px; }
+QRadioButton#opcionVehiculo { background: #F4F6FA; border-radius: 10px; padding: 12px 14px; color: #091955; font-size: 15px; font-weight: 500; }
+QRadioButton#opcionVehiculo:checked { background: #E8F7E2; }
+
+/* ===== Avisos (toast) y ventanas modales dentro de la ventana ===== */
+#toast { border-radius: 12px; padding: 12px 16px; font-size: 14px; font-weight: 500; color: #091955; }
+#toast[tipo="exito"] { background: #E8F7E2; border: 1px solid #90D495; }
+#toast[tipo="error"] { background: #FDE89D; border: 1px solid #E5CB5C; }
+#toast[tipo="info"] { background: #EEF2F8; border: 1px solid #C9D1E5; }
+#modalFondo { background: rgba(9, 25, 85, 115); }
+#modalTarjeta { background: #FFFFFF; border-radius: 24px; }
+#modalEtiqueta { color: #59657C; font-size: 11px; font-weight: 600; }
+#modalEtiqueta[tono="exito"] { color: #1A7A52; }
+#modalTitulo { color: #091955; font-size: 24px; font-weight: 600; }
+QPushButton#modalCerrar { background: transparent; border: none; color: #59657C; font-size: 16px; min-width: 28px; min-height: 28px; }
+QPushButton#modalCerrar:hover { color: #091955; }
+#modalDatos { border-radius: 12px; background: #F4F6FA; }
+#modalDatos[tono="exito"] { background: #E8F7E2; }
+#modalNota { color: #1A7A52; font-size: 13px; }
+#modalNota[tono="aviso"] { background: #FDE89D; color: #091955; border-radius: 10px; padding: 12px 14px; }
+
+/* ===== Inicio de sesión ===== */
+#tarjetaLogin { background: #FFFFFF; border: 1px solid #DCE2ED; border-radius: 28px; }
+#lblTituloLogin { color: #091955; font-size: 30px; font-weight: 600; }
+#lblSubtituloLogin { color: #59657C; font-size: 14px; }
+#lblCampoLogin { color: #1E1E1E; font-size: 14px; font-weight: 500; }
+#lblPieLogin { color: #091955; font-size: 12px; }
+#lblLogoLogin { color: #091955; font-size: 34px; font-weight: bold; }
+#txtUsuario, #txtContrasena { background: #FFFFFF; border: 1px solid #CBD3E1; border-radius: 8px; padding: 12px 16px; font-size: 16px; }
+#txtUsuario:focus, #txtContrasena:focus { border: 2px solid #1A8F65; }
+#txtUsuario:disabled, #txtContrasena:disabled { background: #D9D9D9; border: 1px solid #B3B3B3; }
+QPushButton#btnMostrarContrasena { background: transparent; border: none; }
+QPushButton#btnMostrarContrasena:hover { background: #EEF2F8; border-radius: 20px; }
+#avisoLogin { border-radius: 10px; padding: 0 14px; color: #091955; font-size: 14px; font-weight: 500; background: transparent; }
+#avisoLogin[tipo="validacion"] { background: #FDE89D; }
+#avisoLogin[tipo="info"] { background: #EEF2F8; font-size: 13px; font-weight: 400; }
+QPushButton#btnIniciarSesion { border-radius: 24px; }
+QComboBox[campo="true"]::down-arrow, QDateEdit[campo="true"]::down-arrow { image: url(:/img/icon_desplegar.png); width: 20px; height: 20px; }

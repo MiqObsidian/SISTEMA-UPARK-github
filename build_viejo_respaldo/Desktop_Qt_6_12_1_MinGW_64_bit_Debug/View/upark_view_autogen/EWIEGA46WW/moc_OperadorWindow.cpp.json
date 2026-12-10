@@ -1,0 +1,18 @@
+{
+    "classes": [
+        {
+            "className": "OperadorWindow",
+            "lineNumber": 12,
+            "object": true,
+            "qualifiedClassName": "OperadorWindow",
+            "superClasses": [
+                {
+                    "access": "public",
+                    "name": "BaseWindow"
+                }
+            ]
+        }
+    ],
+    "inputFile": "OperadorWindow.h",
+    "outputRevision": 69
+}

@@ -1,0 +1,79 @@
+{
+    "classes": [
+        {
+            "className": "ZonasPage",
+            "lineNumber": 12,
+            "object": true,
+            "qualifiedClassName": "ZonasPage",
+            "signals": [
+                {
+                    "access": "public",
+                    "arguments": [
+                        {
+                            "name": "zona",
+                            "type": "QString"
+                        }
+                    ],
+                    "index": 0,
+                    "lineNumber": 23,
+                    "name": "zonaCambiada",
+                    "returnType": "void"
+                },
+                {
+                    "access": "public",
+                    "arguments": [
+                        {
+                            "name": "idCajon",
+                            "type": "int"
+                        }
+                    ],
+                    "index": 1,
+                    "lineNumber": 24,
+                    "name": "editarEstadoRequested",
+                    "returnType": "void"
+                },
+                {
+                    "access": "public",
+                    "arguments": [
+                        {
+                            "name": "zona",
+                            "type": "QString"
+                        }
+                    ],
+                    "index": 2,
+                    "lineNumber": 25,
+                    "name": "agregarCajonRequested",
+                    "returnType": "void"
+                },
+                {
+                    "access": "public",
+                    "arguments": [
+                        {
+                            "name": "idCajon",
+                            "type": "int"
+                        }
+                    ],
+                    "index": 3,
+                    "lineNumber": 26,
+                    "name": "editarDistribucionRequested",
+                    "returnType": "void"
+                },
+                {
+                    "access": "public",
+                    "index": 4,
+                    "lineNumber": 27,
+                    "name": "actualizarMapaRequested",
+                    "returnType": "void"
+                }
+            ],
+            "superClasses": [
+                {
+                    "access": "public",
+                    "name": "QWidget"
+                }
+            ]
+        }
+    ],
+    "inputFile": "ZonasPage.h",
+    "outputRevision": 69
+}

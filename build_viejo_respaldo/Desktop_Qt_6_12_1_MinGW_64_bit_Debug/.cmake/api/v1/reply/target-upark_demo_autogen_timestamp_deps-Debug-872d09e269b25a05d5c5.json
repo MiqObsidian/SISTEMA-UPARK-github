@@ -1,0 +1,42 @@
+{
+	"backtrace" : 0,
+	"backtraceGraph" : 
+	{
+		"commands" : [],
+		"files" : 
+		[
+			"View/CMakeLists.txt"
+		],
+		"nodes" : 
+		[
+			{
+				"file" : 0
+			}
+		]
+	},
+	"dependencies" : 
+	[
+		{
+			"backtrace" : 0,
+			"id" : "upark_view::@02ca73c7bd22da2f4e09"
+		},
+		{
+			"backtrace" : 0,
+			"id" : "upark_core::@6890427a1f51a3e7e1df"
+		}
+	],
+	"folder" : 
+	{
+		"name" : "QtInternalTargets"
+	},
+	"id" : "upark_demo_autogen_timestamp_deps::@02ca73c7bd22da2f4e09",
+	"isGeneratorProvided" : true,
+	"name" : "upark_demo_autogen_timestamp_deps",
+	"paths" : 
+	{
+		"build" : "View",
+		"source" : "View"
+	},
+	"sources" : [],
+	"type" : "UTILITY"
+}

@@ -1,0 +1,33 @@
+{
+    "classes": [
+        {
+            "className": "ModalOverlay",
+            "lineNumber": 20,
+            "object": true,
+            "qualifiedClassName": "ModalOverlay",
+            "signals": [
+                {
+                    "access": "public",
+                    "arguments": [
+                        {
+                            "name": "indiceBoton",
+                            "type": "int"
+                        }
+                    ],
+                    "index": 0,
+                    "lineNumber": 26,
+                    "name": "elegido",
+                    "returnType": "void"
+                }
+            ],
+            "superClasses": [
+                {
+                    "access": "public",
+                    "name": "QWidget"
+                }
+            ]
+        }
+    ],
+    "inputFile": "Overlay.h",
+    "outputRevision": 69
+}

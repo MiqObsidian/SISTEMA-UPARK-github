@@ -1,0 +1,33 @@
+{
+    "classes": [
+        {
+            "className": "RegistroVehiculoPage",
+            "lineNumber": 7,
+            "object": true,
+            "qualifiedClassName": "RegistroVehiculoPage",
+            "signals": [
+                {
+                    "access": "public",
+                    "arguments": [
+                        {
+                            "name": "datos",
+                            "type": "RegistroVehiculoForm"
+                        }
+                    ],
+                    "index": 0,
+                    "lineNumber": 16,
+                    "name": "registrarRequested",
+                    "returnType": "void"
+                }
+            ],
+            "superClasses": [
+                {
+                    "access": "public",
+                    "name": "QWidget"
+                }
+            ]
+        }
+    ],
+    "inputFile": "RegistroVehiculoPage.h",
+    "outputRevision": 69
+}

@@ -1,0 +1,53 @@
+{
+    "classes": [
+        {
+            "className": "VehiculosDentroPage",
+            "lineNumber": 12,
+            "object": true,
+            "qualifiedClassName": "VehiculosDentroPage",
+            "signals": [
+                {
+                    "access": "public",
+                    "arguments": [
+                        {
+                            "name": "filtros",
+                            "type": "FiltrosEstancias"
+                        }
+                    ],
+                    "index": 0,
+                    "lineNumber": 22,
+                    "name": "buscarRequested",
+                    "returnType": "void"
+                },
+                {
+                    "access": "public",
+                    "index": 1,
+                    "lineNumber": 23,
+                    "name": "limpiarFiltrosRequested",
+                    "returnType": "void"
+                },
+                {
+                    "access": "public",
+                    "arguments": [
+                        {
+                            "name": "delta",
+                            "type": "int"
+                        }
+                    ],
+                    "index": 2,
+                    "lineNumber": 24,
+                    "name": "paginaSolicitada",
+                    "returnType": "void"
+                }
+            ],
+            "superClasses": [
+                {
+                    "access": "public",
+                    "name": "QWidget"
+                }
+            ]
+        }
+    ],
+    "inputFile": "VehiculosDentroPage.h",
+    "outputRevision": 69
+}

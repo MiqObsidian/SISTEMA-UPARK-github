@@ -1,0 +1,18 @@
+{
+    "classes": [
+        {
+            "className": "BackgroundFrame",
+            "lineNumber": 6,
+            "object": true,
+            "qualifiedClassName": "BackgroundFrame",
+            "superClasses": [
+                {
+                    "access": "public",
+                    "name": "QFrame"
+                }
+            ]
+        }
+    ],
+    "inputFile": "BackgroundFrame.h",
+    "outputRevision": 69
+}
